@@ -1,4 +1,5 @@
 import { I18n } from "./i18n.js";
+import { overlayLogicallyOpen } from "./overlay-motion.js";
 /**
  * Milestone 2 — Adaptive offline BGM + layered SFX director.
  * Picture-book audio: mute + independent BGM/SFX volumes, crossfade scenes.
@@ -440,6 +441,14 @@ export const AudioDirector = (() => {
     });
   }
 
+  function astralAudioLayer() {
+    try {
+      const api = typeof window !== "undefined" ? window.__ASTRAL_M2__ : null;
+      if (api && typeof api.openAudioPanel === "function" && typeof api.closeAudioPanel === "function") return api;
+    } catch (_) {}
+    return null;
+  }
+
   function bindPanel() {
     const btn = document.getElementById("btnMute");
     const panel = document.getElementById("audioPanel");
@@ -448,6 +457,15 @@ export const AudioDirector = (() => {
       btn.addEventListener("click", (e) => {
         e.preventDefault();
         unlock();
+        const api = astralAudioLayer();
+        if (api) {
+          if (overlayLogicallyOpen(panel, { mode: "class" })) api.closeAudioPanel();
+          else {
+            api.openAudioPanel();
+            play("sfx_ui_tap", "ok", { gain: 0.45 });
+          }
+          return;
+        }
         const open = panel.classList.toggle("open");
         panel.setAttribute("aria-hidden", open ? "false" : "true");
         if (backdrop) {
@@ -460,6 +478,11 @@ export const AudioDirector = (() => {
     }
     if (backdrop && panel) {
       backdrop.addEventListener("click", () => {
+        const api = astralAudioLayer();
+        if (api) {
+          api.closeAudioPanel();
+          return;
+        }
         panel.classList.remove("open");
         panel.setAttribute("aria-hidden", "true");
         backdrop.hidden = true;
@@ -493,6 +516,12 @@ export const AudioDirector = (() => {
     const closeBtn = document.getElementById("audioPanelClose");
     if (closeBtn && panel) {
       closeBtn.addEventListener("click", () => {
+        const api = astralAudioLayer();
+        if (api) {
+          api.closeAudioPanel();
+          play("sfx_ui_tap", "ok", { gain: 0.35 });
+          return;
+        }
         panel.classList.remove("open");
         panel.setAttribute("aria-hidden", "true");
         if (backdrop) {

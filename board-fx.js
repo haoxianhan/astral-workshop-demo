@@ -346,6 +346,10 @@ export function drawMirrorLight(ctx, x, y, cell, time, pulse, rotation) {
   if (pulse > 0) drawRipple(ctx, x, y, cell * (0.24 + 0.54 * (1 - pulse)), pulse * 0.86);
 }
 
+/** J1: one clear burst draws WIN_BURST_WAVES × WIN_BURST_SPARKS sparks (≤12). */
+export const WIN_BURST_WAVES = 3;
+export const WIN_BURST_SPARKS = 4;
+
 export function createJuice() {
   const effects = [];
   function add(type, from, to, start, ms) {
@@ -387,7 +391,7 @@ export function createJuice() {
         drawRipple(ctx, bx, by, cell * (0.18 + 0.48 * u), 1 - u);
         twinkle(ctx, bx, by - cell * 0.25, cell * 0.16 * (1 - u), PALE);
       } else if (type === "win") {
-        for (let wave = 0; wave < 3; wave++) {
+        for (let wave = 0; wave < WIN_BURST_WAVES; wave++) {
           const t = (u - wave * 0.2) / 0.6;
           if (t < 0 || t >= 1) continue;
           const color = [GILT, JADE, "#E7A150"][wave],
@@ -395,8 +399,8 @@ export function createJuice() {
             xx = bx + (wave - 1) * cell * 0.55;
           let last = null;
           ctx.globalAlpha = (1 - t) * 0.92;
-          for (let j = 0; j < 9; j++) {
-            const angle = (j * TAU) / 9 + wave * 0.7,
+          for (let j = 0; j < WIN_BURST_SPARKS; j++) {
+            const angle = (j * TAU) / WIN_BURST_SPARKS + wave * 0.7,
               px = xx + Math.cos(angle) * r,
               py = by + Math.sin(angle) * r * 0.72 - cell * 0.36 + cell * 0.28 * t * t;
             if (last && j % 3 !== 0) stroke(ctx, color, 0.8, last[0], last[1], px, py);

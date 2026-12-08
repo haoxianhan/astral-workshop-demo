@@ -9,6 +9,8 @@
   --ink-brown: #2E241C;
   --ink-soft: #6A5A4B;
   --ink-stroke: #4A3828;
+  /* G4 soft-ink scrim. Warm ink #4A3828, alpha inside 0.28–0.42. Not black. */
+  --overlay-scrim: rgba(74, 56, 40, 0.36);
   --copper: #D4A143;
   --copper-bright: #F5DE9E;
   --copper-deep: #8C6226;
@@ -494,6 +496,15 @@ body.hint-open #narrativeBubble {
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; display: block;
 }
+/* Cross-domain sky: new image fades over the previous one. No black plate. */
+#playBgImg.bg-from {
+  opacity: 0;
+  transition: none;
+}
+#playBgImg.bg-to {
+  opacity: 1;
+  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
 .play-bg-img.is-missing { display: none; }
 .play-bg-fallback {
   position: absolute; inset: 0;
@@ -590,10 +601,8 @@ body.hint-open #narrativeBubble {
   box-shadow: 0 8px 18px rgba(90, 55, 20, 0.16);
   pointer-events: none;
   opacity: 1;
-  transition: opacity 0.35s ease;
 }
 .narrative-bubble[hidden] { display: none !important; }
-.narrative-bubble.fade { opacity: 0; }
 .narrative-portrait-wrap {
   width: 44px; height: 44px; min-width: 44px;
   border-radius: 50%;
@@ -689,13 +698,19 @@ body.hint-open #narrativeBubble {
   background: rgba(255, 246, 220, 0.94);
   border: 1px solid var(--copper);
   font-size: 0.8rem; text-align: center;
-  opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+  opacity: 0; pointer-events: none;
+  transition: opacity 160ms cubic-bezier(0.4, 0, 1, 1);
   color: var(--ink-brown);
   /* Always keep toast fully inside the play viewport */
   max-height: 20vh;
   overflow: hidden;
 }
-.banner.show { opacity: 1; }
+.banner.show {
+  opacity: 1;
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.banner.motion-instant,
+.banner.motion-instant.show { transition: none; }
 .banner.ok { border-color: rgba(61, 154, 106, 0.7); color: #2a6b48; }
 .banner.deadlock { border-color: rgba(196, 90, 60, 0.7); color: #8a3a28; }
 /* When star chart is open, park the toast above the modal so it is never half-clipped. */
@@ -713,8 +728,7 @@ body.chart-open .banner.show,
 .win-overlay {
   position: absolute; inset: 0; z-index: 8;
   display: grid; place-items: center;
-  background: rgba(120, 80, 40, 0.28);
-  backdrop-filter: blur(3px);
+  background: var(--overlay-scrim);
 }
 .win-overlay[hidden] { display: none !important; }
 .win-card {
@@ -818,7 +832,7 @@ body.replay-active #hintDrawer { display: none !important; }
 /* —— Modals (above splash) —— */
 .modal {
   position: fixed; inset: 0;
-  background: rgba(90, 55, 25, 0.38);
+  background: var(--overlay-scrim);
   display: none; place-items: center;
   z-index: 50;
   padding:
@@ -956,7 +970,7 @@ body.replay-active #hintDrawer { display: none !important; }
 
 /* —— Star chart parchment scroll —— */
 .starchart-modal {
-  background: rgba(70, 42, 18, 0.55);
+  background: var(--overlay-scrim);
 }
 .starchart-modal .starchart-panel {
   position: relative;
@@ -1429,7 +1443,7 @@ body.replay-active #hintDrawer { display: none !important; }
     max(0.75rem, var(--sar))
     max(0.85rem, var(--sab))
     max(0.75rem, var(--sal));
-  background: rgba(246, 238, 219, 0.62);
+  background: var(--overlay-scrim);
   pointer-events: auto;
   box-sizing: border-box;
 }
@@ -1558,7 +1572,7 @@ html:not([lang^="en"]):not([lang^="ja"]) #btnHint .wood-seal-glyph {
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(246, 238, 219, 0.45);
+  background: var(--overlay-scrim);
   pointer-events: auto;
 }
 .audio-panel-backdrop[hidden] { display: none !important; }
@@ -1752,7 +1766,7 @@ body.chart-open .audio-panel {
     max(0.5rem, var(--sar))
     max(0.5rem, var(--sab))
     max(0.5rem, var(--sal));
-  background: rgba(120, 85, 45, 0.32);
+  background: var(--overlay-scrim);
 }
 .editor-overlay[hidden] { display: none !important; }
 .editor-panel {
@@ -2441,7 +2455,7 @@ body.editor-open #hintDrawer { display: none !important; }
     max(0.5rem, var(--sar))
     max(0.5rem, var(--sab))
     max(0.5rem, var(--sal));
-  background: rgba(120, 85, 45, 0.36);
+  background: var(--overlay-scrim);
 }
 .share-card-preview[hidden] { display: none !important; }
 .share-card-panel {
@@ -2497,7 +2511,7 @@ body.editor-open #hintDrawer { display: none !important; }
     max(0.5rem, var(--sar))
     max(0.5rem, var(--sab))
     max(0.5rem, var(--sal));
-  background: rgba(120, 85, 45, 0.34);
+  background: var(--overlay-scrim);
 }
 .daily-overlay[hidden] { display: none !important; }
 .daily-panel {
@@ -2686,7 +2700,7 @@ body.editor-open #hintDrawer { display: none !important; }
     max(0.5rem, var(--sar))
     max(0.5rem, var(--sab))
     max(0.5rem, var(--sal));
-  background: rgba(120, 85, 45, 0.36);
+  background: var(--overlay-scrim);
 }
 .builtin-drawer[hidden] { display: none !important; }
 .builtin-drawer-panel {
@@ -2903,54 +2917,270 @@ summary:focus-visible {
   }
 }
 
+/* G1+M1 overlay opacity. Display stays on .open / :not([hidden]) until exit ends.
+   Durations here are the motion tokens. still() adds .overlay-instant.
+   Decorative motion is cut by the layered rules below, not a global duration hammer. */
+.overlay-motion {
+  opacity: 0;
+}
+.overlay-motion.overlay-shown {
+  opacity: 1;
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.overlay-motion.overlay-exit {
+  opacity: 0;
+  transition: opacity 160ms cubic-bezier(0.4, 0, 1, 1);
+}
+.overlay-motion.overlay-instant,
+.overlay-motion.overlay-instant.overlay-shown,
+.overlay-motion.overlay-instant.overlay-exit {
+  transition: none;
+}
+
+/* M2+S1. Scrim/bubble opacity runs with the same timing as the transform.
+   Splash / level dissolves stay on existing surfaces — not a black scrim.
+   Replay dock is opacity only and keeps its translateX(-50%) centering. */
+#hintDrawer.overlay-motion {
+  opacity: 0;
+  transition: none;
+}
+#hintDrawer.overlay-motion.overlay-shown {
+  opacity: 1;
+  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+#hintDrawer.overlay-motion.overlay-exit {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms cubic-bezier(0.4, 0, 1, 1);
+}
+#hintDrawer.overlay-motion.overlay-instant,
+#hintDrawer.overlay-motion.overlay-instant.overlay-shown,
+#hintDrawer.overlay-motion.overlay-instant.overlay-exit {
+  opacity: 1;
+  transition: none;
+}
+#hintDrawer.overlay-motion .hint-drawer-panel {
+  transform: translateY(10px) scale(0.98);
+  transform-origin: center bottom;
+  transition: none;
+}
+#hintDrawer.overlay-motion.overlay-shown .hint-drawer-panel {
+  transform: translateY(0) scale(1);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+#hintDrawer.overlay-motion.overlay-exit .hint-drawer-panel {
+  transform: translateY(10px) scale(0.98);
+  transition: transform 180ms cubic-bezier(0.4, 0, 1, 1);
+}
+#hintDrawer.overlay-motion.overlay-instant .hint-drawer-panel,
+#hintDrawer.overlay-motion.overlay-instant.overlay-shown .hint-drawer-panel,
+#hintDrawer.overlay-motion.overlay-instant.overlay-exit .hint-drawer-panel {
+  transform: translateY(0) scale(1);
+  transition: none;
+}
+
+#narrativeBubble.overlay-motion {
+  opacity: 0;
+  transform: translateX(-50%) scale(0.94);
+  transition: none;
+}
+#narrativeBubble.overlay-motion.overlay-shown {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+#narrativeBubble.overlay-motion.overlay-exit {
+  opacity: 0;
+  transform: translateX(-50%) scale(0.94);
+  transition: opacity 140ms cubic-bezier(0.4, 0, 1, 1), transform 140ms cubic-bezier(0.4, 0, 1, 1);
+}
+#narrativeBubble.overlay-motion.overlay-instant,
+#narrativeBubble.overlay-motion.overlay-instant.overlay-shown,
+#narrativeBubble.overlay-motion.overlay-instant.overlay-exit {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+  transition: none;
+}
+
+#replayDock.overlay-motion {
+  opacity: 0;
+  transition: none;
+}
+#replayDock.overlay-motion.overlay-shown {
+  opacity: 1;
+  transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+#replayDock.overlay-motion.overlay-exit {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms cubic-bezier(0.4, 0, 1, 1);
+}
+#replayDock.overlay-motion.overlay-instant,
+#replayDock.overlay-motion.overlay-instant.overlay-shown,
+#replayDock.overlay-motion.overlay-instant.overlay-exit {
+  opacity: 1;
+  transition: none;
+}
+
+#splash.overlay-motion.overlay-exit {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms cubic-bezier(0.4, 0, 1, 1);
+}
+#splash.overlay-motion.overlay-instant,
+#splash.overlay-motion.overlay-instant.overlay-shown,
+#splash.overlay-motion.overlay-instant.overlay-exit {
+  transition: none;
+}
+
+.board-stage.scene-dissolve.scene-hold {
+  opacity: 0;
+  transition: none;
+}
+.board-stage.scene-dissolve.scene-shown {
+  opacity: 1;
+  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* S3/J3 control micro: warm color and a 1px press, at most 80ms.
+   Star-map nodes are not in this list — their 48px box must not scale. */
+.wood-plaque,
+.wood-ribbon,
+.wood-seal,
+.zone-tabs button,
+.codex-tabs button,
+.locale-btn {
+  transition:
+    color 80ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 80ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 80ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 80ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 80ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wood-seal:hover {
+  box-shadow: 0 4px 12px rgba(140, 98, 38, 0.32);
+}
+.wood-seal:active,
+.zone-tabs button:active,
+.codex-tabs button:active,
+.locale-btn:active {
+  transform: translateY(1px);
+}
+.zone-tabs button:not(.active):hover,
+.codex-tabs button:not(.active):hover {
+  color: var(--ink-brown);
+  border-color: rgba(212, 161, 67, 0.55);
+  background-color: rgba(255, 236, 196, 0.92);
+}
+
+/* S3/J3 layered reduce. Decorative CSS only.
+   Causal dashes and static beams stay on the canvas (drawCausalPreviews / drawRays).
+   The same list applies to the system media query and to html/body.reduced-motion,
+   which still() sets for the save flag, low power, and save-data as well. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  .win-stars,
+  .star-traveller,
+  .star-btn.recommended,
+  .star-btn.recommended::after,
+  .star-btn.recommended .star-sprite,
+  .star-btn.cleared .star-sprite,
+  .star-node.current,
+  .star-btn.current,
+  .ending-seal,
+  .ending-dial-ring,
+  .ending-dial-core,
+  .ceremony-svg .c-edge.lit,
+  .ceremony-svg .c-node.lit,
+  .ceremony-edge,
+  .ceremony-node {
+    animation: none !important;
   }
   .action-chip.pulse-needed {
     animation: none !important;
     box-shadow: none !important;
   }
-  .star-node.current,
-  .star-btn.current,
-  .win-stars,
-  .ending-seal,
-  .ceremony-edge,
-  .ceremony-node {
-    animation: none !important;
+  .wood-plaque,
+  .wood-ribbon,
+  .wood-seal,
+  .zone-tabs button,
+  .codex-tabs button,
+  .locale-btn {
+    transition: none !important;
+  }
+  .wood-plaque:active,
+  .wood-ribbon:active,
+  .wood-seal:active,
+  .zone-tabs button:active,
+  .codex-tabs button:active,
+  .locale-btn:active {
+    transform: none;
   }
 }
 
-html.reduced-motion *,
-html.reduced-motion *::before,
-html.reduced-motion *::after,
-body.reduced-motion *,
-body.reduced-motion *::before,
-body.reduced-motion *::after {
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
-  scroll-behavior: auto !important;
+html.reduced-motion .win-stars,
+html.reduced-motion .star-traveller,
+html.reduced-motion .star-btn.recommended,
+html.reduced-motion .star-btn.recommended::after,
+html.reduced-motion .star-btn.recommended .star-sprite,
+html.reduced-motion .star-btn.cleared .star-sprite,
+html.reduced-motion .star-node.current,
+html.reduced-motion .star-btn.current,
+html.reduced-motion .ending-seal,
+html.reduced-motion .ending-dial-ring,
+html.reduced-motion .ending-dial-core,
+html.reduced-motion .ceremony-svg .c-edge.lit,
+html.reduced-motion .ceremony-svg .c-node.lit,
+html.reduced-motion .ceremony-edge,
+html.reduced-motion .ceremony-node,
+body.reduced-motion .win-stars,
+body.reduced-motion .star-traveller,
+body.reduced-motion .star-btn.recommended,
+body.reduced-motion .star-btn.recommended::after,
+body.reduced-motion .star-btn.recommended .star-sprite,
+body.reduced-motion .star-btn.cleared .star-sprite,
+body.reduced-motion .star-node.current,
+body.reduced-motion .star-btn.current,
+body.reduced-motion .ending-seal,
+body.reduced-motion .ending-dial-ring,
+body.reduced-motion .ending-dial-core,
+body.reduced-motion .ceremony-svg .c-edge.lit,
+body.reduced-motion .ceremony-svg .c-node.lit,
+body.reduced-motion .ceremony-edge,
+body.reduced-motion .ceremony-node {
+  animation: none !important;
 }
 html.reduced-motion .action-chip.pulse-needed,
 body.reduced-motion .action-chip.pulse-needed {
   animation: none !important;
   box-shadow: none !important;
 }
-html.reduced-motion .star-node.current,
-html.reduced-motion .star-btn.current,
-html.reduced-motion .win-stars,
-html.reduced-motion .ending-seal,
-body.reduced-motion .star-node.current,
-body.reduced-motion .star-btn.current,
-body.reduced-motion .win-stars,
-body.reduced-motion .ending-seal {
-  animation: none !important;
+html.reduced-motion .wood-plaque,
+html.reduced-motion .wood-ribbon,
+html.reduced-motion .wood-seal,
+html.reduced-motion .zone-tabs button,
+html.reduced-motion .codex-tabs button,
+html.reduced-motion .locale-btn,
+body.reduced-motion .wood-plaque,
+body.reduced-motion .wood-ribbon,
+body.reduced-motion .wood-seal,
+body.reduced-motion .zone-tabs button,
+body.reduced-motion .codex-tabs button,
+body.reduced-motion .locale-btn {
+  transition: none !important;
+}
+html.reduced-motion .wood-plaque:active,
+html.reduced-motion .wood-ribbon:active,
+html.reduced-motion .wood-seal:active,
+html.reduced-motion .zone-tabs button:active,
+html.reduced-motion .codex-tabs button:active,
+html.reduced-motion .locale-btn:active,
+body.reduced-motion .wood-plaque:active,
+body.reduced-motion .wood-ribbon:active,
+body.reduced-motion .wood-seal:active,
+body.reduced-motion .zone-tabs button:active,
+body.reduced-motion .codex-tabs button:active,
+body.reduced-motion .locale-btn:active {
+  transform: none;
 }
 
 /* —— Wave 4: desktop keyboard legend & H5 portal compliance —— */
@@ -2964,7 +3194,6 @@ body.reduced-motion .ending-seal {
   color: rgba(74, 56, 40, 0.88);
   background: rgba(252, 246, 232, 0.78);
   border: 1px solid rgba(176, 134, 72, 0.32);
-  backdrop-filter: blur(4px);
   pointer-events: none;
   user-select: none;
   text-align: center;

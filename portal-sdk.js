@@ -210,6 +210,9 @@ export function createPortalSDK(opts = {}) {
 
     const platform = detectPlatform();
     const w = getWin();
+    // Flag before stop/suspend so shouldSleep is true when the audio callback
+    // wakes the governor. Clear the flag in finally before unsuspend, still
+    // before the caller is allowed to change levels.
     adInFlight = true;
     gameplayStop();
     setAudioSuspended(true);
@@ -268,6 +271,7 @@ export function createPortalSDK(opts = {}) {
 
     const platform = detectPlatform();
     const w = getWin();
+    // Same order as the commercial break: flag, stop play, suspend audio, then await.
     adInFlight = true;
     gameplayStop();
     setAudioSuspended(true);
@@ -318,6 +322,10 @@ export function createPortalSDK(opts = {}) {
     }
   }
 
+  function isAdInFlight() {
+    return adInFlight;
+  }
+
   function snapshot() {
     return {
       platform: detectPlatform(),
@@ -347,6 +355,7 @@ export function createPortalSDK(opts = {}) {
     canRequestCommercialBreak,
     requestCommercialBreak,
     requestRewardedBreak,
+    isAdInFlight,
     snapshot,
   };
 }

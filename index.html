@@ -60,6 +60,12 @@
   <div id="app" class="app-shell">
     <div class="sky-bed" aria-hidden="true">
       <img
+        class="play-bg-img play-bg-prev"
+        id="playBgPrev"
+        alt=""
+        hidden
+      />
+      <img
         class="play-bg-img"
         id="playBgImg"
         src="./assets/m6-storybook/bg_play_storybook.webp"
@@ -124,11 +130,11 @@
       <div class="board-stage">
         <canvas id="board" class="board-island" width="640" height="400" aria-label="失序的天文工坊棋盘" data-i18n-attr="aria-label:ui.hud.boardAria"></canvas>
       </div>
-      <div id="winOverlay" class="win-overlay" hidden>
+      <div id="winOverlay" class="win-overlay" hidden role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="winOverlayTitle">
         <div class="win-card parchment-page">
           <div id="winStars" class="win-stars" aria-label="通关星级" data-i18n-attr="aria-label:ui.win.starsAria">☆☆☆</div>
           <p id="winStarMeta" class="win-star-meta" data-i18n="ui.win.stepsPlaceholder">步数 —</p>
-          <h2 data-i18n="ui.win.aligned">星图对齐</h2>
+          <h2 id="winOverlayTitle" data-i18n="ui.win.aligned">星图对齐</h2>
           <p id="winClearMode" data-i18n="ui.win.cleared">关卡通过</p>
           <div class="win-actions">
             <button type="button" id="btnShareCard" class="touch-target wood-plaque primary" data-i18n="ui.win.share">导出战绩卡</button>

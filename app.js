@@ -10,6 +10,18 @@ import { ShortCode } from "./shortcode.js";
 import { ReplayViewer } from "./replay.js";
 import { LevelEditor } from "./editor.js";
 import { decideBack, createHistoryBridge } from "./navstack.js";
+import {
+  createOverlayMotion,
+  overlayLogicallyOpen,
+  DRAWER_ENTER_MS,
+  DRAWER_EXIT_MS,
+  BUBBLE_ENTER_MS,
+  BUBBLE_EXIT_MS,
+  REPLAY_DOCK_ENTER_MS,
+  REPLAY_DOCK_EXIT_MS,
+  SPLASH_DISSOLVE_MS,
+  SCENE_DISSOLVE_MS,
+} from "./overlay-motion.js";
 import { createRenderGovernor } from "./render-governor.js";
 import {
   boardGeometry, beamRoutes, paintOrder, drawIsland, drawIslandAccents, drawCanal, drawRays,
@@ -229,6 +241,34 @@ import {
   let syncSplashDust = () => {};
   let gamepadTimer = 0;
   const still = () => reducedMotion || systemMotion.matches || lowPower || navigator.connection?.saveData;
+  const overlayMotion = createOverlayMotion({ still: () => still() });
+  const drawerMotion = createOverlayMotion({
+    still: () => still(),
+    enterMs: DRAWER_ENTER_MS,
+    exitMs: DRAWER_EXIT_MS,
+    watchProperty: "transform",
+    transitionTarget: (el) => (el.querySelector && el.querySelector(".hint-drawer-panel")) || el,
+  });
+  const bubbleMotion = createOverlayMotion({
+    still: () => still(),
+    enterMs: BUBBLE_ENTER_MS,
+    exitMs: BUBBLE_EXIT_MS,
+    watchProperty: "transform",
+  });
+  const dockMotion = createOverlayMotion({
+    still: () => still(),
+    enterMs: REPLAY_DOCK_ENTER_MS,
+    exitMs: REPLAY_DOCK_EXIT_MS,
+    watchProperty: "opacity",
+  });
+  const splashMotion = createOverlayMotion({
+    still: () => still(),
+    enterMs: SPLASH_DISSOLVE_MS,
+    exitMs: SPLASH_DISSOLVE_MS,
+    watchProperty: "opacity",
+  });
+  let playBgFadeTimer = 0;
+  let playBgFadeGen = 0;
   let shortcodeKind = "challenge"; // challenge | save
   let gamepadFocusIndex = 0;
   const gamepadCtl = createGamepadController({
@@ -256,10 +296,15 @@ import {
   const MOVE_MS = 110;
   const UNDO_MS = 80;
   const SHAKE_MS = 120;
+  const SHAKE_PX = 2;
+  const CRATE_SQUASH_Y_DROP = 0.03;
   const MIRROR_FLASH_MS = 180;
   const WIN_MS = 520;
   const WIN_BLOOM_MS = 1480;
   const DUST_MS = 320;
+  // Draw and the reject busy bit share one window. A shorter busy bit lets
+  // ambient/idle freeze the cross on the last frame, or stop painting before it ends.
+  const REJECT_FLASH_MS = 500;
 
   const AssetLoader = {
     manifest: null,
@@ -369,12 +414,66 @@ import {
     return "./assets/m6-storybook/bg_play_storybook.webp";
   }
 
+  function splashVisuallyUp() {
+    const el = $("#splash");
+    return !!(el && !el.hidden);
+  }
+
+  function sceneMotionLive() {
+    if (still()) return false;
+    if (PortalSDK.isAdInFlight()) return false;
+    if (!splashDismissed) return false;
+    if (splashVisuallyUp()) return false;
+    return true;
+  }
+
+  function beginSceneDissolve() {
+    const stage = document.querySelector(".board-stage");
+    if (!stage) return;
+    if (!sceneMotionLive()) {
+      stage.classList.remove("scene-dissolve", "scene-hold", "scene-shown");
+      return;
+    }
+    stage.classList.remove("scene-shown");
+    stage.classList.add("scene-dissolve", "scene-hold");
+    void stage.offsetWidth;
+    stage.classList.remove("scene-hold");
+    stage.classList.add("scene-shown");
+  }
+
   function applyPlayBackground() {
     const img = $("#playBgImg");
     if (!img) return;
     const next = playBgPathForWorld(world);
-    if (img.getAttribute("src") !== next) img.src = next;
-    img.classList.remove("is-missing");
+    const prevSrc = img.getAttribute("src") || "";
+    const changed = prevSrc !== next;
+    const prev = $("#playBgPrev");
+    if (changed && sceneMotionLive() && prev && prevSrc) {
+      if (playBgFadeTimer) clearTimeout(playBgFadeTimer);
+      const gen = ++playBgFadeGen;
+      prev.src = prevSrc;
+      prev.hidden = false;
+      prev.classList.remove("is-missing");
+      img.classList.remove("bg-to", "is-missing");
+      img.classList.add("bg-from");
+      img.src = next;
+      void img.offsetWidth;
+      img.classList.remove("bg-from");
+      img.classList.add("bg-to");
+      playBgFadeTimer = setTimeout(() => {
+        playBgFadeTimer = 0;
+        if (playBgFadeGen !== gen) return;
+        prev.hidden = true;
+      }, SCENE_DISSOLVE_MS + 48);
+      return;
+    }
+    if (playBgFadeTimer) {
+      clearTimeout(playBgFadeTimer);
+      playBgFadeTimer = 0;
+    }
+    if (prev) prev.hidden = true;
+    if (changed) img.src = next;
+    img.classList.remove("is-missing", "bg-from", "bg-to");
   }
 
   /* M7-unified optional assets — only request paths listed in m7_available.json (Phase 1 = []). */
@@ -470,10 +569,7 @@ import {
     async onClose() {
       document.body.classList.remove("replay-active");
       const dock = $("#replayDock");
-      if (dock) {
-        dock.hidden = true;
-        dock.setAttribute("aria-hidden", "true");
-      }
+      if (dock) dockMotion.close(dock, { mode: "hidden" });
       suppressProgressSave = false;
       // Restore cleared board for campaign levels without writing progress.
       if (levelJson) {
@@ -526,7 +622,13 @@ import {
   let exitConfirmKind = null; // "leave-play" | "exit-app" | null
   let lastBackDecision = null;
   const historyBridge = createHistoryBridge();
-  const renderGov = createRenderGovernor({ idleGraceMs: 700, ambientIntervalMs: 56, shouldSleep: () => document.hidden || still() });
+  const renderGov = createRenderGovernor({
+    idleGraceMs: 700,
+    ambientIntervalMs: 56,
+    // Ad flight sleeps the board the same way hidden/still do. Do not markBusy
+    // for the ad: a sticky busy bit would keep full-rate frames through the await.
+    shouldSleep: () => document.hidden || still() || PortalSDK.isAdInFlight(),
+  });
   const juice = createJuice();
   const boardCache = new WeakMap();
 
@@ -792,9 +894,15 @@ import {
 
   function hideSplash() {
     const el = $("#splash");
-    if (el) el.hidden = true;
+    // Logical dismiss is this frame. Visual opacity runs 320ms unless still().
     splashDismissed = true;
+    if (el && !still() && overlayLogicallyOpen(el, { mode: "hidden" })) {
+      el.classList.add("overlay-motion", "overlay-shown");
+      void el.offsetWidth;
+    }
+    if (el) splashMotion.close(el, { mode: "hidden" });
     syncAdaptiveBgm({ forceWorld: true });
+    syncPortalGameplay();
   }
 
   function bindCoverPlay() {
@@ -893,8 +1001,7 @@ import {
       status.hidden = true;
       status.textContent = "";
     }
-    m.classList.add("open");
-    m.setAttribute("aria-hidden", "false");
+    presentOverlay(m, "class");
     historyBridge.pushLayer("about");
     activateDialogFocus(m);
     syncPortalGameplay();
@@ -903,9 +1010,7 @@ import {
   function closeAbout() {
     const m = $("#about");
     if (!m) return;
-    deactivateDialogFocus(m);
-    m.classList.remove("open");
-    m.setAttribute("aria-hidden", "true");
+    dismissOverlay(m, "class");
     syncPortalGameplay();
     wakeBoard("ui");
   }
@@ -935,17 +1040,14 @@ import {
   function openPrivacyConsent() {
     const m = $("#privacyConsent");
     if (!m) return;
-    m.classList.add("open");
-    m.setAttribute("aria-hidden", "false");
+    presentOverlay(m, "class");
     historyBridge.pushLayer("privacyConsent");
     activateDialogFocus(m);
   }
   function closePrivacyConsent() {
     const m = $("#privacyConsent");
     if (!m) return;
-    deactivateDialogFocus(m);
-    m.classList.remove("open");
-    m.setAttribute("aria-hidden", "true");
+    dismissOverlay(m, "class");
   }
 
   function persistNarrativeFlags() {
@@ -998,8 +1100,7 @@ import {
     const m = $("#prologue");
     if (!m) return;
     paintProloguePage();
-    m.classList.add("open");
-    m.setAttribute("aria-hidden", "false");
+    presentOverlay(m, "class");
     historyBridge.pushLayer("prologue");
     activateDialogFocus(m);
     renderGov.markBusy("prologue");
@@ -1008,12 +1109,8 @@ import {
 
   function closePrologue({ skipped = false } = {}) {
     const m = $("#prologue");
-    const wasOpen = !!(m && m.classList.contains("open"));
-    if (m) {
-      deactivateDialogFocus(m);
-      m.classList.remove("open");
-      m.setAttribute("aria-hidden", "true");
-    }
+    const wasOpen = overlayLogicallyOpen(m, { mode: "class" });
+    if (m) dismissOverlay(m, "class");
     renderGov.clearBusy("prologue");
     if (!wasOpen) {
       prologueAfterClose = null;
@@ -1117,9 +1214,10 @@ import {
     ceremonyReplay = !!replay;
     const m = $("#ceremony");
     if (!m) return;
-    paintCeremony(id, true);
-    m.classList.add("open");
-    m.setAttribute("aria-hidden", "false");
+    // still() lights the whole figure once. The 180ms ceremony tween is decorative.
+    if (still()) paintCeremony(id, false);
+    else paintCeremony(id, true);
+    presentOverlay(m, "class");
     historyBridge.pushLayer("ceremony");
     activateDialogFocus(m);
     renderGov.markBusy("ceremony");
@@ -1131,12 +1229,8 @@ import {
 
   function closeCeremony({ skipped = false } = {}) {
     const m = $("#ceremony");
-    const wasOpen = !!(m && m.classList.contains("open"));
-    if (m) {
-      deactivateDialogFocus(m);
-      m.classList.remove("open");
-      m.setAttribute("aria-hidden", "true");
-    }
+    const wasOpen = overlayLogicallyOpen(m, { mode: "class" });
+    if (m) dismissOverlay(m, "class");
     if (ceremonyAnimTimer) {
       clearTimeout(ceremonyAnimTimer);
       ceremonyAnimTimer = 0;
@@ -1179,8 +1273,7 @@ import {
     const m = $("#ending");
     if (!m) return;
     paintEnding();
-    m.classList.add("open");
-    m.setAttribute("aria-hidden", "false");
+    presentOverlay(m, "class");
     historyBridge.pushLayer("ending");
     activateDialogFocus(m);
     renderGov.markBusy("ending");
@@ -1191,12 +1284,8 @@ import {
 
   function closeEnding({ skipped = false } = {}) {
     const m = $("#ending");
-    const wasOpen = !!(m && m.classList.contains("open"));
-    if (m) {
-      deactivateDialogFocus(m);
-      m.classList.remove("open");
-      m.setAttribute("aria-hidden", "true");
-    }
+    const wasOpen = overlayLogicallyOpen(m, { mode: "class" });
+    if (m) dismissOverlay(m, "class");
     renderGov.clearBusy("ending");
     if (!wasOpen) {
       endingReplay = false;
@@ -1284,8 +1373,7 @@ import {
     const m = $("#codex");
     if (!m) return;
     renderCodex();
-    m.classList.add("open");
-    m.setAttribute("aria-hidden", "false");
+    presentOverlay(m, "class");
     historyBridge.pushLayer("codex");
     activateDialogFocus(m);
     wakeBoard("ui");
@@ -1294,9 +1382,7 @@ import {
   function closeCodex() {
     const m = $("#codex");
     if (!m) return;
-    deactivateDialogFocus(m);
-    m.classList.remove("open");
-    m.setAttribute("aria-hidden", "true");
+    dismissOverlay(m, "class");
     wakeBoard("ui");
   }
 
@@ -1350,37 +1436,49 @@ import {
     return true;
   }
 
+  function presentOverlay(el, mode) {
+    if (!el) return "missing";
+    return overlayMotion.open(el, { mode: mode || "class" });
+  }
+
+  function dismissOverlay(el, mode) {
+    if (!el) return "missing";
+    return overlayMotion.close(el, {
+      mode: mode || "class",
+      onExitStart: () => deactivateDialogFocus(el),
+    });
+  }
+
   function isOverlayOpen(sel, { classOpen = true } = {}) {
     const el = $(sel);
-    if (!el) return false;
-    if (el.hasAttribute("hidden") && el.hidden) return false;
-    if (classOpen) return el.classList.contains("open");
-    return true;
+    return overlayLogicallyOpen(el, { mode: classOpen ? "class" : "hidden" });
   }
 
   function navSnapshot() {
     const splash = $("#splash");
+    const splashOpen = overlayLogicallyOpen(splash, { mode: "hidden" });
     return {
       privacyConsent: isOverlayOpen("#privacyConsent"),
       prologue: isOverlayOpen("#prologue"),
       ceremony: isOverlayOpen("#ceremony"),
       ending: isOverlayOpen("#ending"),
       shortcodeModal: isOverlayOpen("#shortcodeModal"),
-      builtinDrawer: !!($("#builtinDrawer") && !$("#builtinDrawer").hidden),
-      editorOverlay: !!($("#editorOverlay") && !$("#editorOverlay").hidden),
-      shareCardPreview: !!($("#shareCardPreview") && !$("#shareCardPreview").hidden),
-      dailyOverlay: !!($("#dailyOverlay") && !$("#dailyOverlay").hidden),
+      builtinDrawer: overlayLogicallyOpen($("#builtinDrawer"), { mode: "hidden" }),
+      editorOverlay: overlayLogicallyOpen($("#editorOverlay"), { mode: "hidden" }),
+      shareCardPreview: overlayLogicallyOpen($("#shareCardPreview"), { mode: "hidden" }),
+      dailyOverlay: overlayLogicallyOpen($("#dailyOverlay"), { mode: "hidden" }),
       codex: isOverlayOpen("#codex"),
       about: isOverlayOpen("#about"),
       audioPanel: isOverlayOpen("#audioPanel"),
-      hintDrawer: !!($("#hintDrawer") && !$("#hintDrawer").hidden),
-      replayDock: !!(replayCtrl.active || ($("#replayDock") && !$("#replayDock").hidden)),
-      winOverlay: !!($("#winOverlay") && !$("#winOverlay").hidden),
+      hintDrawer: overlayLogicallyOpen($("#hintDrawer"), { mode: "hidden" }),
+      replayDock: !!(replayCtrl.active || overlayLogicallyOpen($("#replayDock"), { mode: "hidden" })),
+      winOverlay: overlayLogicallyOpen($("#winOverlay"), { mode: "hidden" }),
       starChart: isOverlayOpen("#starChart"),
       saveResetConfirm: isOverlayOpen("#saveResetConfirm"),
       exitConfirm: isOverlayOpen("#exitConfirm"),
-      splashVisible: !!(splash && !splash.hidden),
-      inPlay: !!(splashDismissed && splash && splash.hidden),
+      // Exit start, not transitionend. Gameplay must not wait out the dissolve.
+      splashVisible: splashOpen,
+      inPlay: !!(splashDismissed && splash && !splashOpen),
     };
   }
 
@@ -1442,10 +1540,14 @@ import {
       if (!(child instanceof HTMLElement)) continue;
       if (child === dialog) continue;
       if (child.id === "gamepadToast") continue;
+      // #audioPanelBackdrop is the click-outside target for the volume dialog.
+      // inert swallows that tap (Haoxian headless Chrome). Other dialogs still inert it.
+      if (dialog.id === "audioPanel" && child.id === "audioPanelBackdrop") continue;
       if (child.contains(dialog)) {
         for (const sub of child.children) {
           if (!(sub instanceof HTMLElement)) continue;
           if (sub === dialog || sub.contains(dialog)) continue;
+          if (dialog.id === "audioPanel" && sub.id === "audioPanelBackdrop") continue;
           markInert(sub);
         }
         continue;
@@ -1541,26 +1643,29 @@ import {
   /** QA probe for reduced-motion FX suppression (shake / mirror flash / goal pulse). */
   function motionFxProbe() {
     const now = performance.now();
+    // Save slot "0" only clears the preference. system reduce / lowPower / saveData still quiet FX.
+    const quiet = still();
     let shakeX = 0;
-    if (shake && !reducedMotion) {
+    if (shake && !quiet) {
       const elapsed = now - shake.t0;
       if (elapsed < shake.dur) {
         const u = 1 - elapsed / shake.dur;
-        shakeX = Math.sin(elapsed * 0.08) * 4 * u;
+        shakeX = Math.sin(elapsed * 0.08) * SHAKE_PX * u;
       }
     }
-    const mirrorAlpha = (!reducedMotion && now < mirrorFlashUntil)
+    const mirrorAlpha = (!quiet && now < mirrorFlashUntil)
       ? 0.16 * ((mirrorFlashUntil - now) / MIRROR_FLASH_MS)
       : 0;
-    const goalPulse = reducedMotion ? 0.85 : (0.7 + 0.3 * Math.sin(animT * 0.008));
+    const goalPulse = quiet ? 0.85 : (0.7 + 0.3 * Math.sin(animT * 0.008));
     return {
       reducedMotion: !!reducedMotion,
+      still: quiet,
       shakeArmed: !!shake,
       shakeX,
-      mirrorFlashActive: !reducedMotion && now < mirrorFlashUntil,
+      mirrorFlashActive: !quiet && now < mirrorFlashUntil,
       mirrorAlpha,
       goalPulse,
-      goalPulseStable: !!reducedMotion,
+      goalPulseStable: quiet,
     };
   }
 
@@ -1578,8 +1683,7 @@ import {
         ? I18n.t("ui.exit.leavePlayBody")
         : I18n.t("ui.exit.leaveAppBody");
     }
-    m.classList.add("open");
-    m.setAttribute("aria-hidden", "false");
+    presentOverlay(m, "class");
     historyBridge.pushLayer("exitConfirm");
     activateDialogFocus(m);
     wakeBoard("ui");
@@ -1587,11 +1691,7 @@ import {
 
   function closeExitConfirm() {
     const m = $("#exitConfirm");
-    if (m) {
-      deactivateDialogFocus(m);
-      m.classList.remove("open");
-      m.setAttribute("aria-hidden", "true");
-    }
+    if (m) dismissOverlay(m, "class");
     exitConfirmKind = null;
     wakeBoard("ui");
   }
@@ -1688,7 +1788,7 @@ import {
     renderGov.setBusy("shake", !!(shake && now - shake.t0 < shake.dur));
     renderGov.setBusy("mirror", now < mirrorFlashUntil);
     renderGov.setBusy("winBloom", now < winBloomUntil);
-    renderGov.setBusy("reject", !!(rejectFlash && now - rejectFlash.t < 220));
+    renderGov.setBusy("reject", !!(rejectFlash && now - rejectFlash.t < REJECT_FLASH_MS));
     renderGov.setBusy("resetHold", !!resetHold.active);
     renderGov.setBusy("replay", !!(replayCtrl && replayCtrl.active && replayCtrl.playing));
     renderGov.setBusy("hintPreview", !!(hintActive || ($("#hintDrawer") && !$("#hintDrawer").hidden)));
@@ -1734,6 +1834,7 @@ import {
     }
     lastBannerKind = kind || "ok";
     el.textContent = msg;
+    el.classList.toggle("motion-instant", !!still());
     el.classList.remove("ok", "deadlock");
     if (kind === "ok") el.classList.add("ok");
     if (kind === "deadlock") el.classList.add("deadlock");
@@ -1815,7 +1916,7 @@ import {
 
   function syncAdaptiveBgm(opts) {
     const cover = !splashDismissed && $("#splash") && !$("#splash").hidden;
-    const chartOpen = !!$("#starChart")?.classList.contains("open");
+    const chartOpen = overlayLogicallyOpen($("#starChart"), { mode: "class" });
     if (opts && opts.cover) {
       AudioFX.setScene("cover");
       return;
@@ -1929,7 +2030,7 @@ import {
 
   function setUndoHighlight(on) {
     const btn = $("#btnUndo");
-    if (btn) btn.classList.toggle("pulse-needed", !!on && !reducedMotion);
+    if (btn) btn.classList.toggle("pulse-needed", !!on && !still());
   }
 
   function handleFailedState() {
@@ -1948,7 +2049,7 @@ import {
 
   function hideWin() {
     const el = $("#winOverlay");
-    if (el) el.hidden = true;
+    if (el) dismissOverlay(el, "hidden");
     syncPortalGameplay();
   }
 
@@ -1987,7 +2088,9 @@ import {
     const el = $("#winOverlay");
     if (!el) return;
     const wasHidden = el.hidden;
-    el.hidden = false;
+    const already = overlayLogicallyOpen(el, { mode: "hidden" });
+    presentOverlay(el, "hidden");
+    if (!already) activateDialogFocus(el);
     paintWinStars(lastClearPatch || loadProgress()[currentId]);
     if (wasHidden && PortalSDK.isPortal()) {
       PortalSDK.recordLevelClear();
@@ -2013,10 +2116,7 @@ import {
     replayHost.module = Module;
     document.body.classList.add("replay-active");
     const dock = $("#replayDock");
-    if (dock) {
-      dock.hidden = false;
-      dock.setAttribute("aria-hidden", "false");
-    }
+    if (dock) dockMotion.open(dock, { mode: "hidden" });
     await replayCtrl.open({ levelJson, tokens: prog.inputHistory });
   }
 
@@ -2029,25 +2129,31 @@ import {
     replayHost.module = Module;
     document.body.classList.add("replay-active");
     const dock = $("#replayDock");
-    if (dock) {
-      dock.hidden = false;
-      dock.setAttribute("aria-hidden", "false");
-    }
+    if (dock) dockMotion.open(dock, { mode: "hidden" });
     await replayCtrl.open({ levelJson, tokens: hist.slice() });
   }
 
-  function closeHintDrawer() {
-    const el = $("#hintDrawer");
-    if (!el) return;
+  function releaseHintDrawer(el) {
     deactivateDialogFocus(el);
-    el.hidden = true;
-    el.setAttribute("aria-hidden", "true");
     document.body.classList.remove("hint-open");
     hintActive = false;
     renderGov.clearBusy("hintPreview");
     syncNarrativeBubbleCover();
     syncPortalGameplay();
     wakeBoard("ui");
+  }
+
+  function closeHintDrawer() {
+    const el = $("#hintDrawer");
+    if (!el) return;
+    if (!overlayLogicallyOpen(el, { mode: "hidden" })) {
+      if (el.dataset.overlayPhase !== "exit") releaseHintDrawer(el);
+      return;
+    }
+    drawerMotion.close(el, {
+      mode: "hidden",
+      onExitStart: () => releaseHintDrawer(el),
+    });
   }
 
   function formatHintBody(tierObj) {
@@ -2115,7 +2221,7 @@ import {
   function openHintDrawer() {
     const el = $("#hintDrawer");
     if (!el) return;
-    const wasOpen = !el.hidden && document.body.classList.contains("hint-open");
+    const wasOpen = overlayLogicallyOpen(el, { mode: "hidden" });
     const whisperEl = $("#hintLevelWhisper");
     const copy = Narrative.levelCopy(currentId);
     if (whisperEl) {
@@ -2128,8 +2234,7 @@ import {
       }
     }
     showLevelWhisper(currentId);
-    el.hidden = false;
-    el.setAttribute("aria-hidden", "false");
+    drawerMotion.open(el, { mode: "hidden" });
     document.body.classList.add("hint-open");
     if (!wasOpen) bumpDiag("hintOpens", 1);
     hintActive = true;
@@ -2205,6 +2310,7 @@ import {
     closeStarChart();
     syncAdaptiveBgm({ forceWorld: true });
     draw();
+    beginSceneDissolve();
     if (!custom) requestAnimationFrame(() => maybeNarrativeOnEnter(currentId));
     return true;
   }
@@ -2258,6 +2364,7 @@ import {
     // Keep cover BGM while splash is still up; switch to world theme after CTA.
     syncAdaptiveBgm({ forceWorld: splashDismissed });
     draw();
+    beginSceneDissolve();
     // Cover warm-load must not count as entering the realm. Marking the sector
     // seen under the splash drops the poem when 「开始探索」 loads this level again.
     if (splashDismissed) requestAnimationFrame(() => maybeNarrativeOnEnter(id));
@@ -2644,11 +2751,14 @@ import {
   function hideNarrativeBubble() {
     const el = $("#narrativeBubble");
     if (!el) return;
-    el.classList.add("fade");
-    el.hidden = true;
     clearBubbleTimer();
     bubblePaused = false;
     bubbleRemainMs = 0;
+    // hidden waits until the opacity+scale exit ends (or still() finishes it now).
+    bubbleMotion.close(el, {
+      mode: "hidden",
+      onHidden: () => { fitCamera(); },
+    });
     fitCamera();
   }
 
@@ -2735,7 +2845,7 @@ import {
     document.querySelectorAll(".modal, #hintDrawer, #editorOverlay, #dailyOverlay, #builtinDrawer, #shareCardPreview, #starChart").forEach((el) => {
       new MutationObserver(sync).observe(el, {
         attributes: true,
-        attributeFilter: ["class", "hidden"],
+        attributeFilter: ["class", "hidden", "data-overlay-phase"],
       });
     });
   }
@@ -2769,8 +2879,7 @@ import {
         img.dataset.initial = (speaker || char.display_name || "?").slice(0, 1);
       }
     }
-    el.hidden = false;
-    el.classList.remove("fade");
+    bubbleMotion.open(el, { mode: "hidden" });
     scheduleBubbleAdvance(BUBBLE_MS);
     fitCamera();
   }
@@ -2883,8 +2992,7 @@ import {
   /* —— Star chart —— */
   function openStarChart() {
     const m = $("#starChart");
-    m.classList.add("open");
-    m.setAttribute("aria-hidden", "false");
+    presentOverlay(m, "class");
     document.body.classList.add("chart-open");
     const banner = $("#banner");
     if (banner && banner.classList.contains("show")) banner.classList.add("chart-safe");
@@ -2902,9 +3010,7 @@ import {
   }
   function closeStarChart() {
     const m = $("#starChart");
-    deactivateDialogFocus(m);
-    m.classList.remove("open");
-    m.setAttribute("aria-hidden", "true");
+    if (m) dismissOverlay(m, "class");
     document.body.classList.remove("chart-open");
     const banner = $("#banner");
     if (banner) banner.classList.remove("chart-safe");
@@ -3943,12 +4049,17 @@ import {
   function drawGoalBloom(px, py) {
     const cx = px + cell / 2;
     const cy = py + cell / 2;
+    // still() is one frame: life peaks while the bloom is armed, then settles at 0.35.
+    // Breathing stays off for the whole gate; the highlight sits at 0.85.
+    const frozen = still();
     const life = state && state.won
-      ? Math.max(0.35, Math.min(1, (winBloomUntil - performance.now()) / WIN_BLOOM_MS + 0.35))
+      ? (frozen
+        ? (winBloomUntil > performance.now() ? 1 : 0.35)
+        : Math.max(0.35, Math.min(1, (winBloomUntil - performance.now()) / WIN_BLOOM_MS + 0.35)))
       : 0;
-    // QA-R3: under reduced motion use a stable highlight (no breathing pulse).
-    const pulse = reducedMotion ? 0.85 : (0.7 + 0.3 * Math.sin(animT * 0.008));
-    const rad = cell * (0.34 + 0.06 * (reducedMotion ? 0.85 : pulse));
+    // QA-R3: still() (save, system reduce, low power, or save-data) is a stable 0.85.
+    const pulse = frozen ? 0.85 : (0.7 + 0.3 * Math.sin(animT * 0.008));
+    const rad = cell * (0.34 + 0.06 * pulse);
     ctx.save();
     const g = ctx.createRadialGradient(cx, cy, rad * 0.2, cx, cy, rad * 1.6);
     g.addColorStop(0, "rgba(255, 249, 236, " + (0.55 * pulse * Math.max(life, 0.5)) + ")");
@@ -4067,7 +4178,7 @@ import {
       const elapsed = performance.now() - shake.t0;
       if (elapsed < shake.dur) {
         const u = 1 - elapsed / shake.dur;
-        shakeX = Math.sin(elapsed * 0.08) * 4 * u;
+        shakeX = Math.sin(elapsed * 0.08) * SHAKE_PX * u;
       } else shake = null;
     } else if (shake && still()) {
       shake = null;
@@ -4151,7 +4262,7 @@ import {
         }
       } else if (e.kind === Kind.Box) {
         ctx.translate(cx, py + cell*.82);
-        ctx.scale(1 + .085*stride, 1 - .075*stride);
+        ctx.scale(1 + .085*stride, 1 - CRATE_SQUASH_Y_DROP*stride);
         ctx.translate(-cx, -(py + cell*.82));
         const slotted = isSlottedBox(e, state);
         const spr = m7Image(slotted && "mechanisms/mech_crate_slotted.webp", "mechanisms/mech_crate.png");
@@ -4247,7 +4358,7 @@ import {
 
     drawCausalPreviews();
 
-    if (rejectFlash && performance.now() - rejectFlash.t < 500) {
+    if (rejectFlash && performance.now() - rejectFlash.t < REJECT_FLASH_MS) {
       const hero = state.entities.find((e) => e.id === state.active && e.kind === Kind.Hero);
       if (hero) {
         const map = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
@@ -4584,8 +4695,7 @@ import {
     closeBuiltinDrawer();
     const el = $("#editorOverlay");
     if (!el) return;
-    el.hidden = false;
-    el.setAttribute("aria-hidden", "false");
+    presentOverlay(el, "hidden");
     document.body.classList.add("editor-open");
     historyBridge.pushLayer("editorOverlay");
     activateDialogFocus(el);
@@ -4608,11 +4718,7 @@ import {
 
   function closeEditor() {
     const el = $("#editorOverlay");
-    if (el) {
-      deactivateDialogFocus(el);
-      el.hidden = true;
-      el.setAttribute("aria-hidden", "true");
-    }
+    if (el) dismissOverlay(el, "hidden");
     document.body.classList.remove("editor-open");
     closeBuiltinDrawer();
     wakeBoard("ui");
@@ -4663,8 +4769,7 @@ import {
     const canvas = $("#shareCardCanvas");
     if (!el || !canvas) return;
     ShareCard.render(shareCardPayload, canvas);
-    el.hidden = false;
-    el.setAttribute("aria-hidden", "false");
+    presentOverlay(el, "hidden");
     historyBridge.pushLayer("shareCardPreview");
     activateDialogFocus(el);
     wakeBoard("ui");
@@ -4672,11 +4777,7 @@ import {
 
   function closeShareCardPreview() {
     const el = $("#shareCardPreview");
-    if (el) {
-      deactivateDialogFocus(el);
-      el.hidden = true;
-      el.setAttribute("aria-hidden", "true");
-    }
+    if (el) dismissOverlay(el, "hidden");
     wakeBoard("ui");
   }
 
@@ -4749,8 +4850,7 @@ import {
         list.appendChild(row);
       });
     }
-    el.hidden = false;
-    el.setAttribute("aria-hidden", "false");
+    presentOverlay(el, "hidden");
     historyBridge.pushLayer("builtinDrawer");
     activateDialogFocus(el);
     wakeBoard("ui");
@@ -4758,11 +4858,7 @@ import {
 
   function closeBuiltinDrawer() {
     const el = $("#builtinDrawer");
-    if (el) {
-      deactivateDialogFocus(el);
-      el.hidden = true;
-      el.setAttribute("aria-hidden", "true");
-    }
+    if (el) dismissOverlay(el, "hidden");
     wakeBoard("ui");
   }
 
@@ -4822,8 +4918,7 @@ import {
     const el = $("#dailyOverlay");
     if (!el) return;
     renderDailyOverlay();
-    el.hidden = false;
-    el.setAttribute("aria-hidden", "false");
+    presentOverlay(el, "hidden");
     historyBridge.pushLayer("dailyOverlay");
     activateDialogFocus(el);
     wakeBoard("ui");
@@ -4831,11 +4926,7 @@ import {
 
   function closeDailyOverlay() {
     const el = $("#dailyOverlay");
-    if (el) {
-      deactivateDialogFocus(el);
-      el.hidden = true;
-      el.setAttribute("aria-hidden", "true");
-    }
+    if (el) dismissOverlay(el, "hidden");
     wakeBoard("ui");
   }
 
@@ -4855,8 +4946,7 @@ import {
     shortcodeKind = kind || "challenge";
     const modal = $("#shortcodeModal");
     if (!modal) return;
-    modal.setAttribute("aria-hidden", "false");
-    modal.classList.add("open");
+    presentOverlay(modal, "class");
     historyBridge.pushLayer("shortcodeModal");
     activateDialogFocus(modal);
     wakeBoard("ui");
@@ -4903,8 +4993,7 @@ import {
   function openSaveResetConfirm() {
     const m = $("#saveResetConfirm");
     if (!m) return;
-    m.classList.add("open");
-    m.setAttribute("aria-hidden", "false");
+    presentOverlay(m, "class");
     historyBridge.pushLayer("saveResetConfirm");
     activateDialogFocus(m);
     wakeBoard("ui");
@@ -4913,9 +5002,7 @@ import {
   function closeSaveResetConfirm() {
     const m = $("#saveResetConfirm");
     if (!m) return;
-    deactivateDialogFocus(m);
-    m.classList.remove("open");
-    m.setAttribute("aria-hidden", "true");
+    dismissOverlay(m, "class");
     wakeBoard("ui");
   }
 
@@ -4931,7 +5018,7 @@ import {
       tog.setAttribute("aria-checked", reducedMotion ? "true" : "false");
     }
     document.querySelectorAll(".pulse-needed").forEach((el) => {
-      if (reducedMotion) el.classList.remove("pulse-needed");
+      if (still()) el.classList.remove("pulse-needed");
     });
   }
 
@@ -4975,9 +5062,7 @@ import {
   function closeShortcodeModal() {
     const modal = $("#shortcodeModal");
     if (!modal) return;
-    deactivateDialogFocus(modal);
-    modal.setAttribute("aria-hidden", "true");
-    modal.classList.remove("open");
+    dismissOverlay(modal, "class");
   }
 
   async function runEditorVerify() {
@@ -5263,6 +5348,9 @@ import {
     $("#btnNextLevel").onclick = async () => {
       dailyPlayingDate = null;
       if (PortalSDK.hasAds()) {
+        // Await the ad before any level change. Do not markBusy during this
+        // window; a later scene dissolve must wait until the await returns
+        // and must not hold the governor busy while the ad is in flight.
         await PortalSDK.requestCommercialBreak();
       }
       const idx = LEVEL_IDS.indexOf(currentId);
@@ -5658,7 +5746,16 @@ import {
   }
 
   function focusableOverlayControls() {
-    const root = document.querySelector(".modal.open, .hint-drawer:not([hidden]), .editor-overlay:not([hidden]), .daily-overlay:not([hidden]), .audio-panel.open, #splash:not([hidden])");
+    const top = dialogFocusStack[dialogFocusStack.length - 1];
+    let root = top && top.el && top.el.isConnected ? top.el : null;
+    if (root) {
+      const phase = root.dataset.overlayPhase || "";
+      if (phase === "exit" || phase === "hidden") root = null;
+    }
+    if (!root) {
+      const splash = $("#splash");
+      if (splash && !splash.hidden) root = splash;
+    }
     if (!root) return [];
     return [...root.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])")]
       .filter((el) => !el.disabled && el.offsetParent !== null);
@@ -5739,7 +5836,7 @@ import {
     }
     if (action === "menu") {
       const chart = $("#starChart");
-      if (chart && chart.classList.contains("open")) handleBackPress();
+      if (chart && overlayLogicallyOpen(chart, { mode: "class" })) handleBackPress();
       else {
         const btn = $("#btnStarChart") || $("#btnSplashChart");
         if (btn) btn.click();
@@ -5941,7 +6038,14 @@ import {
     bindCoverPlay();
     watchNarrativeCover();
     await PortalSDK.init({
-      onAudioSuspend: (reason, on) => AudioDirector.setSystemSuspended(reason, on),
+      onAudioSuspend: (reason, on) => {
+        AudioDirector.setSystemSuspended(reason, on);
+        // PortalSDK raises adInFlight before this callback and clears it
+        // before the matching unsuspend. wake() is not a busy owner: while
+        // the ad is in flight shouldSleep cancels queued frames; when the
+        // await ends, the same wake resumes them.
+        if (reason === "ad") renderGov.wake("ad");
+      },
     });
     I18n.init({ portalMode: PortalSDK.isPortal() });
     applyPortalChrome();
@@ -5992,7 +6096,7 @@ import {
     if (stage && typeof ResizeObserver !== "undefined") {
       let roTimer = 0;
       new ResizeObserver(() => {
-        if (!$("#starChart")?.classList.contains("open")) return;
+        if (!overlayLogicallyOpen($("#starChart"), { mode: "class" })) return;
         clearTimeout(roTimer);
         roTimer = setTimeout(() => renderStarChart(), 40);
       }).observe(stage);
@@ -6160,12 +6264,8 @@ import {
       const backdrop = $("#audioPanelBackdrop");
       const btn = $("#btnMute");
       if (!panel) return;
-      panel.classList.add("open");
-      panel.setAttribute("aria-hidden", "false");
-      if (backdrop) {
-        backdrop.hidden = false;
-        backdrop.classList.add("open");
-      }
+      presentOverlay(panel, "class");
+      if (backdrop) presentOverlay(backdrop, "hidden");
       if (btn) btn.setAttribute("aria-expanded", "true");
       historyBridge.pushLayer("audioPanel");
       activateDialogFocus(panel);
@@ -6176,13 +6276,9 @@ import {
       const panel = $("#audioPanel");
       const backdrop = $("#audioPanelBackdrop");
       const btn = $("#btnMute");
-      if (panel) {
-        deactivateDialogFocus(panel);
-        panel.classList.remove("open");
-        panel.setAttribute("aria-hidden", "true");
-      }
+      if (panel) dismissOverlay(panel, "class");
       if (backdrop) {
-        backdrop.hidden = true;
+        overlayMotion.close(backdrop, { mode: "hidden" });
         backdrop.classList.remove("open");
       }
       if (btn) btn.setAttribute("aria-expanded", "false");
