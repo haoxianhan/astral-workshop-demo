@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "rule_version": "m0-v1.0",
+  "level_id": "west_05",
+  "world_or_fusion": "prism_west",
+  "grid": {
+    "width": 11,
+    "height": 6,
+    "wrap_edges": false
+  },
+  "seams": {
+    "vertical_x": null,
+    "horizontal_y": null
+  },
+  "tiles": [
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "goal",
+    "floor",
+    "floor",
+    "goal",
+    "floor",
+    "wall",
+    "wall",
+    "floor",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "floor",
+    "wall",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "floor",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall"
+  ],
+  "entities": [
+    {
+      "id": 1,
+      "kind": "hero",
+      "x": 5,
+      "y": 3,
+      "is_active": true,
+      "capabilities": {
+        "push_strength": 1,
+        "can_pull": false,
+        "can_swap": false
+      }
+    },
+    {
+      "id": 2,
+      "kind": "hero",
+      "x": 7,
+      "y": 3,
+      "is_active": false,
+      "capabilities": {
+        "push_strength": 1,
+        "can_pull": false,
+        "can_swap": false
+      }
+    },
+    {
+      "id": 30,
+      "kind": "beam_emitter",
+      "x": 5,
+      "y": 4,
+      "beam_color": "orange",
+      "beam_dir": "N",
+      "beam_active": true
+    }
+  ],
+  "intended_mechanisms": [
+    "move",
+    "beam_orange",
+    "swap_active_hero"
+  ],
+  "golden_solution": [
+    "N",
+    "E",
+    "E",
+    "SwapActiveHero",
+    "W",
+    "W",
+    "N"
+  ],
+  "originality_checked": true,
+  "verification": {
+    "min_steps": 7,
+    "solver_status": "verified",
+    "final_state_hash": "af88101bca1a09e8"
+  }
+}

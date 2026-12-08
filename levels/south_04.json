@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "rule_version": "m0-v1.0",
+  "level_id": "south_04",
+  "world_or_fusion": "tidal_south",
+  "grid": {
+    "width": 9,
+    "height": 4,
+    "wrap_edges": false
+  },
+  "seams": {
+    "vertical_x": null,
+    "horizontal_y": null
+  },
+  "tiles": [
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "floor",
+    "water",
+    "water",
+    "water",
+    "water",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "floor",
+    "water",
+    "water",
+    "water",
+    "goal",
+    "floor",
+    "floor",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall"
+  ],
+  "entities": [
+    {
+      "id": 1,
+      "kind": "hero",
+      "x": 1,
+      "y": 1,
+      "is_active": true,
+      "capabilities": {
+        "push_strength": 1,
+        "can_pull": false,
+        "can_swap": false
+      }
+    },
+    {
+      "id": 20,
+      "kind": "lily_pad",
+      "x": 2,
+      "y": 1,
+      "pad_drift": "E"
+    },
+    {
+      "id": 21,
+      "kind": "lily_pad",
+      "x": 2,
+      "y": 2,
+      "pad_drift": "E"
+    }
+  ],
+  "intended_mechanisms": [
+    "move",
+    "lily_pad_drift"
+  ],
+  "golden_solution": [
+    "E",
+    "S",
+    "E"
+  ],
+  "originality_checked": true,
+  "verification": {
+    "min_steps": 3,
+    "solver_status": "verified",
+    "final_state_hash": "818578d77e148ef8"
+  },
+  "currents": [
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "E",
+    "E",
+    "E",
+    "E",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "E",
+    "E",
+    "E",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none"
+  ]
+}

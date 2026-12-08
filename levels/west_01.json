@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "rule_version": "m0-v1.0",
+  "level_id": "west_01",
+  "world_or_fusion": "prism_west",
+  "grid": {
+    "width": 7,
+    "height": 4,
+    "wrap_edges": false
+  },
+  "seams": {
+    "vertical_x": null,
+    "horizontal_y": null
+  },
+  "tiles": [
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "gate_closed",
+    "floor",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "goal",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall"
+  ],
+  "entities": [
+    {
+      "id": 1,
+      "kind": "hero",
+      "x": 2,
+      "y": 1,
+      "is_active": true,
+      "capabilities": {
+        "push_strength": 1,
+        "can_pull": false,
+        "can_swap": false
+      }
+    },
+    {
+      "id": 30,
+      "kind": "beam_emitter",
+      "x": 1,
+      "y": 1,
+      "beam_color": "yellow",
+      "beam_dir": "E",
+      "beam_active": true
+    }
+  ],
+  "intended_mechanisms": [
+    "move"
+  ],
+  "golden_solution": [
+    "E",
+    "E",
+    "E",
+    "S"
+  ],
+  "originality_checked": true,
+  "verification": {
+    "min_steps": 4,
+    "solver_status": "verified",
+    "final_state_hash": "c8f2f1a2dcf73069"
+  }
+}

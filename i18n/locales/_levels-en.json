@@ -1,0 +1,502 @@
+{
+  "north_01": {
+    "title": "A Crate by Lamplight",
+    "speaker": "Cheng",
+    "whisper": "Gently now. Push the star-crate in front of you onto the lamp pedestal."
+  },
+  "north_02": {
+    "title": "Side by Side",
+    "speaker": "Cheng",
+    "whisper": "These two star-crates can travel together. No need to push them one at a time."
+  },
+  "north_03": {
+    "title": "A Bell at Your Back",
+    "speaker": "Suling",
+    "whisper": "This one won’t be pushed. Step in front of it and draw it gently after you."
+  },
+  "north_04": {
+    "title": "Trading Places",
+    "speaker": "Ni",
+    "whisper": "Why take the long way? One swap wink and that star-crate beside you will trade places with you."
+  },
+  "north_05": {
+    "title": "Pass the Lamp",
+    "speaker": "Cheng",
+    "whisper": "Some paths I can clear myself. But some star-crates need Suling to give them a little pull."
+  },
+  "north_06": {
+    "title": "Three in a Row",
+    "speaker": "Cheng",
+    "whisper": "If the three star-crates line up in front of me, I can push them all at once."
+  },
+  "north_07": {
+    "title": "Bell and Veil",
+    "speaker": "Ni",
+    "whisper": "My swap wink can get me places she can’t reach. Then I’ll hand her the bell."
+  },
+  "north_08": {
+    "title": "Three Friends, One Row",
+    "speaker": "Cheng",
+    "whisper": "This whole row of star-crates needs to move together. Ask Ni when it’s time to trade places."
+  },
+  "north_09": {
+    "title": "Three Lamps Come Home",
+    "speaker": "Suling",
+    "whisper": "All three of us need to stand on our lamp pedestals. It wouldn’t be the same without any one of us."
+  },
+  "east_01": {
+    "title": "A Call Across the Water",
+    "speaker": "Cheng",
+    "whisper": "Face the mirror and call softly. It’ll carry you to the far bank."
+  },
+  "east_02": {
+    "title": "Star-Crate Through the Mirror",
+    "speaker": "Cheng",
+    "whisper": "You needn’t cross just yet. Send the star-crate through the mirror first."
+  },
+  "east_03": {
+    "title": "A Mirror Nearer",
+    "speaker": "Cheng",
+    "whisper": "This mirror moves. Push it where you want it, then give it a call."
+  },
+  "east_04": {
+    "title": "Between Two Mirrors",
+    "speaker": "Cheng",
+    "whisper": "When I stand between two mirrors that face each other, there’s another me."
+  },
+  "east_05": {
+    "title": "A Passage for a Crate",
+    "speaker": "Cheng",
+    "whisper": "Slide the mirror into place first. Then send the star-crate across."
+  },
+  "east_06": {
+    "title": "Where the Mirror Goes",
+    "speaker": "Ni",
+    "whisper": "Nudge the mirror and see what changes on the far bank. Try a little at a time."
+  },
+  "east_07": {
+    "title": "Two Ways Across",
+    "speaker": "Cheng",
+    "whisper": "The silver shade can walk the other side. You and the star-crate don’t have to take the same path."
+  },
+  "east_08": {
+    "title": "Two Crates in the Glass",
+    "speaker": "Cheng",
+    "whisper": "Push both star-crates together, just far enough for the mirror to see them."
+  },
+  "east_09": {
+    "title": "Gap in the Hall",
+    "speaker": "Suling",
+    "whisper": "A pillar splits the long hall. Push the mirror until the well lines up."
+  },
+  "east_10": {
+    "title": "Side Hall Well",
+    "speaker": "Suling",
+    "whisper": "Slip past the side alcove, then push the mirror over the deep well."
+  },
+  "east_11": {
+    "title": "Three Steps for a Mirror",
+    "speaker": "Ni",
+    "whisper": "Push the mirror two squares farther. Watch how it points the way to the lamp pedestal across the water."
+  },
+  "east_12": {
+    "title": "Box into the Deep",
+    "speaker": "Cheng",
+    "whisper": "Send the star-box into a deeper well. Push the mirror until it can catch it."
+  },
+  "east_13": {
+    "title": "Box Before Self",
+    "speaker": "Ni",
+    "whisper": "A star-box waits at the far end. Send it first, then call yourself down."
+  },
+  "east_14": {
+    "title": "A Mirror Made for Two",
+    "speaker": "Cheng",
+    "whisper": "Send the two star-crates together. Push the mirror into place, then call."
+  },
+  "east_15": {
+    "title": "A Shade in the Deep Well",
+    "speaker": "Suling",
+    "whisper": "The well is deeper here. Slide the mirror a little farther forward."
+  },
+  "east_16": {
+    "title": "The Mirror Takes Me",
+    "speaker": "Ni",
+    "whisper": "Push the mirror farther away. Now it’s your turn: let it carry you to the lamp pedestal."
+  },
+  "east_17": {
+    "title": "Box on the Lamp",
+    "speaker": "Cheng",
+    "whisper": "A star-box sits on the lamp. Push the mirror to where it can see the lamp, and one call swaps you in."
+  },
+  "east_18": {
+    "title": "The Last Lamp in the Hall",
+    "speaker": "Cheng",
+    "whisper": "This is the longest hall. Push the mirror, call the silver shade, and bring the last lamp home."
+  },
+  "hxm_01": {
+    "title": "A Tug Across the Fold",
+    "speaker": "Suling",
+    "whisper": "The star-crate is on the far side of the fold. Go through the mirror first, then give it a gentle pull."
+  },
+  "hxm_02": {
+    "title": "A Wink Across the Fold",
+    "speaker": "Ni",
+    "whisper": "See the star-crate beyond the fold? One swap wink and it’ll be here, and I’ll be there."
+  },
+  "hxm_03": {
+    "title": "A Row Across the Page",
+    "speaker": "Cheng",
+    "whisper": "Push the whole column of star-crates down in one go. Once you’re in place, call the mirror and the fold will carry you to the facing page."
+  },
+  "hxm_04": {
+    "title": "A Mirror Crosses the Fold",
+    "speaker": "Cheng",
+    "whisper": "Push the movable mirror over the fold. The path on the far bank will change."
+  },
+  "hxm_05": {
+    "title": "Two Pages, One Home",
+    "speaker": "Cheng",
+    "whisper": "It takes two of us to cross this page. Even the mirror follows the fold."
+  },
+  "hxm_06": {
+    "title": "A Bell in the South",
+    "speaker": "Suling",
+    "whisper": "Start on the square to the south. My bell can draw the star-crate back from across the fold."
+  },
+  "hxm_07": {
+    "title": "A Wink Between Pages",
+    "speaker": "Ni",
+    "whisper": "Take one more step before your swap wink. The star-crate beyond the fold will come your way."
+  },
+  "hxm_08": {
+    "title": "A Row on the South Bank",
+    "speaker": "Cheng",
+    "whisper": "Push from the south bank. Every star-crate in the row needs to cross the fold."
+  },
+  "hxm_09": {
+    "title": "A Mirror in the South",
+    "speaker": "Cheng",
+    "whisper": "Push the mirror into place, then stand to its south and call. The fold will bend the mirror’s path over to the far bank."
+  },
+  "hxm_10": {
+    "title": "A Lamp on Either Page",
+    "speaker": "Cheng",
+    "whisper": "Two friends, two lamps. There’s a place to come home to on each side of the fold."
+  },
+  "hxm_11": {
+    "title": "The Shortest Fold",
+    "speaker": "Suling",
+    "whisper": "It’s only a little fold. One call, and you’ll find yourself on the other page."
+  },
+  "south_01": {
+    "title": "Aboard a Lily Boat",
+    "speaker": "Suling",
+    "whisper": "Step onto this lily boat. The water will carry you along all by itself."
+  },
+  "south_02": {
+    "title": "Ride the Tide Ashore",
+    "speaker": "Suling",
+    "whisper": "Don’t step off just yet. Let the lily boat drift all the way to the far bank."
+  },
+  "south_03": {
+    "title": "A Landing Halfway",
+    "speaker": "Cheng",
+    "whisper": "The lamp pedestal is on the bank halfway along. Step ashore when you reach it, before you drift past."
+  },
+  "south_04": {
+    "title": "Leaf to Leaf",
+    "speaker": "Ni",
+    "whisper": "This lily boat won’t take you all the way. When the two line up, hop onto the other one."
+  },
+  "south_05": {
+    "title": "One Lily Boat for Two",
+    "speaker": "Cheng",
+    "whisper": "I’ll step off first. The lily boat will come round again, and then she can ride."
+  },
+  "south_06": {
+    "title": "The Only Beat",
+    "speaker": "Suling",
+    "whisper": "There’s just one beat when you can step ashore: when you’re right across from the lamp pedestal."
+  },
+  "south_07": {
+    "title": "Twin Pads to Shore",
+    "speaker": "Suling",
+    "whisper": "Two lily pads ferry you in turn. Wait for the east lamp's tile."
+  },
+  "south_08": {
+    "title": "The Long Tide’s Beat",
+    "speaker": "Cheng",
+    "whisper": "Give this channel a few more beats. Don’t hop off early, but don’t let the bank slip by."
+  },
+  "south_09": {
+    "title": "Two Leaves Bound South",
+    "speaker": "Ni",
+    "whisper": "The northern lily boat can’t get there. When the leaves line up, hop onto the southern one."
+  },
+  "south_10": {
+    "title": "Pads into the Cove",
+    "speaker": "Suling",
+    "whisper": "Transfer pad to pad, then settle on the cove lamp."
+  },
+  "south_11": {
+    "title": "A Shared Boat, a Shared Light",
+    "speaker": "Cheng",
+    "whisper": "I’ll go ashore first. When the lily boat drifts back, it’s her turn aboard."
+  },
+  "south_12": {
+    "title": "One Beat Apart",
+    "speaker": "Ni",
+    "whisper": "The two lily boats are a beat apart. Hop across the instant they line up."
+  },
+  "south_13": {
+    "title": "The Beat to Keep",
+    "speaker": "Suling",
+    "whisper": "It’s a long, long channel. Watch for that one beat when the lamp pedestal is right across from you."
+  },
+  "south_14": {
+    "title": "The Tide’s Last Page",
+    "speaker": "Cheng",
+    "whisper": "The last page of the southern channel. Change boats, wait for the tide, and bring the lamp home."
+  },
+  "west_01": {
+    "title": "The Sun at the Gate",
+    "speaker": "Cheng",
+    "whisper": "Let the yellow sun shine on the gate, and it’ll open."
+  },
+  "west_02": {
+    "title": "One Ray, Two Gates",
+    "speaker": "Cheng",
+    "whisper": "One sunbeam has to reach both gates before you can pass."
+  },
+  "west_03": {
+    "title": "The Diamond’s Leap",
+    "speaker": "Ni",
+    "whisper": "No bridge? Step into the prism light from the orange diamond. It’ll carry you over the water."
+  },
+  "west_04": {
+    "title": "A Leap to the Gate",
+    "speaker": "Cheng",
+    "whisper": "Borrow the orange light to cross the water. Then let the yellow sun open the rainbow gate."
+  },
+  "west_05": {
+    "title": "Two Leaps by One Light",
+    "speaker": "Cheng",
+    "whisper": "The next traveler needs this beam too. I’ll cross first, then step aside."
+  },
+  "west_06": {
+    "title": "A Violet Star Winks",
+    "speaker": "Ni",
+    "whisper": "Step into the violet star’s light. In a flash you’ll be at the very end of the path."
+  },
+  "west_07": {
+    "title": "Leap, Then Twin Gates",
+    "speaker": "Cheng",
+    "whisper": "Orange over the water first. One yellow beam must open both gates."
+  },
+  "west_08": {
+    "title": "Leap into the Long Hall",
+    "speaker": "Cheng",
+    "whisper": "After the orange leap and the gate, a long east hall still waits."
+  },
+  "west_09": {
+    "title": "Twin Canals, One Gate",
+    "speaker": "Cheng",
+    "whisper": "Two orange leaps, then a yellow gate. Cross both canals before it yields."
+  },
+  "west_10": {
+    "title": "Double Leap to the Gate",
+    "speaker": "Cheng",
+    "whisper": "Leap both waters, open the yellow gate, then walk to the lamp."
+  },
+  "west_11": {
+    "title": "Room in the Ray",
+    "speaker": "Cheng",
+    "whisper": "The next traveler will need this orange beam. I’ll go first and leave it free."
+  },
+  "west_12": {
+    "title": "Three Gates, Purple Finish",
+    "speaker": "Ni",
+    "whisper": "Orange over water, yellow through three gates, purple dash to the south lamp."
+  },
+  "west_13": {
+    "title": "One Column, Two Lamps",
+    "speaker": "Cheng",
+    "whisper": "This orange column must serve us both. I cross first; then you take the lamp."
+  },
+  "west_14": {
+    "title": "Prism Finale",
+    "speaker": "Cheng",
+    "whisper": "Leap, open the gate, purple-dash to the south lamp. Last page of the west hall."
+  },
+  "fusion_m2_01": {
+    "title": "A Crate Beyond the Tide",
+    "speaker": "Cheng",
+    "whisper": "Take the lily boat to shore first. There’s still a star-crate weighing down the lamp pedestal."
+  },
+  "fusion_m2_02": {
+    "title": "Make Way for a Leap",
+    "speaker": "Cheng",
+    "whisper": "Push the star-crate out of the narrow path. Then borrow the orange light to cross the water."
+  },
+  "fusion_m2_03": {
+    "title": "A Mirror on the Tide",
+    "speaker": "Suling",
+    "whisper": "Drift to a square where the mirror can see you. Then give it a little call."
+  },
+  "fusion_m2_04": {
+    "title": "A Leap to the Mirror Well",
+    "speaker": "Ni",
+    "whisper": "Once you’re over the water, stand where the mirror can just reach you."
+  },
+  "fusion_m2_05": {
+    "title": "A Turn and a Leap",
+    "speaker": "Cheng",
+    "whisper": "Let the lily boat take you round to the other bank. Then look for the orange light to cross the water."
+  },
+  "fusion_m2_06": {
+    "title": "Violet Beyond the Bank",
+    "speaker": "Suling",
+    "whisper": "Make your way round to the bank cut off from here. Once you’re there, let the violet light carry you on."
+  },
+  "fusion_m2_07": {
+    "title": "A Lamp on the Far Bank",
+    "speaker": "Cheng",
+    "whisper": "First push aside the star-crate holding back the lily boat. Drift to the end of the channel, then shove the one sitting on the lamp pedestal."
+  },
+  "fusion_m2_08": {
+    "title": "A Leap in the Deep Well",
+    "speaker": "Cheng",
+    "whisper": "The orange light can’t find its way until you move the star-crate out of the narrow hall."
+  },
+  "fusion_m2_09": {
+    "title": "A Lamp Beyond the Long Tide",
+    "speaker": "Suling",
+    "whisper": "It’s a longer tide this time. Once ashore, stand just below the star-crate and let my bell draw it off the lamp pedestal."
+  },
+  "fusion_m2_10": {
+    "title": "A Bridge of Light to the Well",
+    "speaker": "Ni",
+    "whisper": "Ride the orange light across the water. Stop on the square that lines up just right with the mirror."
+  },
+  "fusion_m2_11": {
+    "title": "A Leap Beyond the Bend",
+    "speaker": "Cheng",
+    "whisper": "Ride the lily boat round to the other bank first. Then look a little farther for that ray of orange light."
+  },
+  "fusion_m2_12": {
+    "title": "Violet from the North Bank",
+    "speaker": "Suling",
+    "whisper": "Set out from the north bank. Once you’re round the wall, the violet light will carry you to the end."
+  },
+  "fusion_m2_13": {
+    "title": "One Tide Through Three Realms",
+    "speaker": "Cheng",
+    "whisper": "The tide, the bank, the orange light. Think of them as three parts of a single path."
+  },
+  "fusion_m2_14": {
+    "title": "Through the Sun Gate by Tide",
+    "speaker": "Cheng",
+    "whisper": "Let the yellow sun open the gate first. The lily boat will take you to the lamp pedestal."
+  },
+  "hidden_01": {
+    "title": "A Lamp Down the Long Channel",
+    "speaker": "Ni",
+    "whisper": "The channel is longer than I remember. Once ashore, no shoving: give the star-crate on the lamp pedestal a swap wink."
+  },
+  "hidden_02": {
+    "title": "A Leap of Light in the Deep",
+    "speaker": "Cheng",
+    "whisper": "The star-crate is blocking the mouth of the well. Move it aside so the orange light can find its way."
+  },
+  "hidden_03": {
+    "title": "A Call from the Far Bank",
+    "speaker": "Suling",
+    "whisper": "Drift to the far bank and push the mirror one more square. Then step back within its reach and give it a call."
+  },
+  "hidden_04": {
+    "title": "A Light Bridge to the Mirror",
+    "speaker": "Ni",
+    "whisper": "Ride the orange light across the water. Stop on the square that lines up just right with the mirror."
+  },
+  "hidden_05": {
+    "title": "Violet at Tide’s End",
+    "speaker": "Suling",
+    "whisper": "The lily boat will carry you to the other bank. From there the violet star’s light will take you to the end in a flash."
+  },
+  "hidden_06": {
+    "title": "A Star Drawn Across the Fold",
+    "speaker": "Suling",
+    "whisper": "Come to this side of the fold first. The star-crate is opposite you, but my bell can draw it back."
+  },
+  "hidden_07": {
+    "title": "Two Crates on the Lamp",
+    "speaker": "Cheng",
+    "whisper": "Two star-crates are sitting on the lamp pedestal. Once ashore, push them both off in one go."
+  },
+  "hidden_08": {
+    "title": "A Mirror Between Pages",
+    "speaker": "Cheng",
+    "whisper": "Push this mirror into place first. Only then will the far side of the fold light up."
+  },
+  "hidden_09": {
+    "title": "A Wink, Then a Ray",
+    "speaker": "Ni",
+    "whisper": "No shoving! Give the star-crate a swap wink, then step into the orange light."
+  },
+  "hidden_10": {
+    "title": "A Sliver of Light to the Well",
+    "speaker": "Cheng",
+    "whisper": "The north side is walled off. Push the mirror into the orange light so it turns the corner, then follow it and leap across."
+  },
+  "hidden_11": {
+    "title": "A Boat on the South Bank",
+    "speaker": "Cheng",
+    "whisper": "I’m on the south bank. First it’s back onto the lily boat, then we can look for that ray of orange light."
+  },
+  "hidden_12": {
+    "title": "A Wink for a Distant Star",
+    "speaker": "Ni",
+    "whisper": "The star-crate beyond the fold is farther off this time. A swap wink is all it takes to bring it here."
+  },
+  "hidden_13": {
+    "title": "The Tide Beyond the Sun Gate",
+    "speaker": "Cheng",
+    "whisper": "The lily boat drifts west. Once ashore, step into the violet light; the sun gate will stop you right on the lamp pedestal."
+  },
+  "hidden_14": {
+    "title": "The Last Lamp on the Hidden Page",
+    "speaker": "Suling",
+    "whisper": "This page stretches a little farther. Go round to the other bank, then borrow the orange light to bring the last lamp home."
+  },
+  "hidden_15": {
+    "title": "A Little Farther to the Lamp",
+    "speaker": "Cheng",
+    "whisper": "The channel stretches a little farther still. Step ashore, then push the star-crate off the lamp pedestal."
+  },
+  "hidden_16": {
+    "title": "Another Leap into the Deep",
+    "speaker": "Cheng",
+    "whisper": "The star-crate is wedged in deeper now. Ease it free and the orange light will shine."
+  },
+  "hidden_17": {
+    "title": "A Violet Page in the North",
+    "speaker": "Suling",
+    "whisper": "Set out from the north bank. Go round to the other shore, and the violet star will whisk you to the end."
+  },
+  "hidden_18": {
+    "title": "A Narrow Hall to the Mirror Well",
+    "speaker": "Ni",
+    "whisper": "The north side is narrower here. Follow the orange light into the mirror well."
+  },
+  "hidden_19": {
+    "title": "Tide and Orange Shaft",
+    "speaker": "Cheng",
+    "whisper": "Ferry across the seam, then ride the northbound orange shaft to the lamp."
+  },
+  "hidden_20": {
+    "title": "The Hundredth Light",
+    "speaker": "Cheng",
+    "whisper": "The hundredth stroke on our star chart. Go round to the other bank, borrow the light, and bring the last hidden star home."
+  }
+}

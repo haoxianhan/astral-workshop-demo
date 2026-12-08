@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "rule_version": "m0-v1.0",
+  "level_id": "north_04",
+  "world_or_fusion": "clockwork_north",
+  "grid": {
+    "width": 7,
+    "height": 3,
+    "wrap_edges": false
+  },
+  "seams": {
+    "vertical_x": null,
+    "horizontal_y": null
+  },
+  "tiles": [
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "goal",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall"
+  ],
+  "entities": [
+    {
+      "id": 1,
+      "kind": "hero",
+      "x": 1,
+      "y": 1,
+      "is_active": true,
+      "capabilities": {
+        "push_strength": 0,
+        "can_pull": false,
+        "can_swap": true
+      }
+    },
+    {
+      "id": 2,
+      "kind": "box",
+      "x": 3,
+      "y": 1,
+      "pushable": true,
+      "pullable": true,
+      "swappable": true
+    }
+  ],
+  "intended_mechanisms": [
+    "can_swap"
+  ],
+  "golden_solution": [
+    "E",
+    "E",
+    "E",
+    "E"
+  ],
+  "originality_checked": true,
+  "verification": {
+    "min_steps": 4,
+    "solver_status": "verified",
+    "final_state_hash": "8099631535827a44"
+  }
+}

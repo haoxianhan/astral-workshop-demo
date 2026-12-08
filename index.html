@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#e8c98a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title data-i18n="meta.title">Astral Workshop</title>
+  <link rel="icon" href="./favicon.ico" />
+<link rel="stylesheet" href="./styles.css" />
+  <script>window.__ASTRAL_PORTAL__ = "poki";</script>
+  <script>window.__ASTRAL_DEMO_LEVELS__ = {"north":["north_01","north_03","north_04"],"east":["east_01","east_03","east_07"],"south":["south_01","south_04","south_05"],"west":["west_01","west_03","west_05"],"seam":["hxm_01","fusion_m2_01","fusion_m2_03"]};</script>
+  <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
+</head>
+<body class="theme-m6">
+  <!-- M6 Cover: storybook twilight illustration -->
+  <div id="splash" class="splash" role="dialog" aria-modal="true" aria-label="标题封面" data-i18n-attr="aria-label:ui.splash.aria">
+    <div class="splash-sky" aria-hidden="true">
+      <img
+        class="splash-cover-img"
+        id="splashCoverImg"
+        src="./assets/m6-storybook/cover_storybook.webp"
+        alt=""
+      />
+      <div class="splash-sky-fallback"></div>
+      <canvas id="splashDust" class="splash-dust" width="640" height="360"></canvas>
+      <div class="splash-vignette"></div>
+    </div>
+
+    <button type="button" id="btnAgeBadge" class="age-badge touch-target" title="适龄提示" aria-label="适龄提示 8+" data-i18n-attr="title:ui.splash.ageTitle;aria-label:ui.splash.ageAria">
+      
+    </button>
+
+    <div class="splash-hero">
+      <div class="splash-hero-top">
+        <div class="splash-title-halo" aria-hidden="true">
+          <div class="splash-ornament"></div>
+          <h1 class="splash-title" data-i18n="ui.splash.title">失序的天文工坊</h1>
+          <div class="splash-ornament splash-ornament-b"></div>
+        </div>
+      </div>
+      <div class="splash-hero-bottom">
+        <p class="splash-slogan" data-i18n="ui.splash.slogan">把失序的星盘，一格一格推回去。</p>
+        <div class="splash-actions">
+          <button type="button" id="btnSplashPlay" class="touch-target wood-plaque primary storybook-btn-primary" data-i18n="ui.splash.play">开始探索</button>
+          <div class="splash-secondary">
+          <button type="button" id="btnSplashChart" class="touch-target wood-ribbon storybook-btn-secondary" data-i18n="ui.splash.chart">星图</button>
+          <button type="button" id="btnSplashDaily" class="touch-target wood-ribbon storybook-btn-secondary" data-i18n="ui.splash.daily">每日星盘</button>
+          <button type="button" id="btnSplashCodex" class="touch-target wood-ribbon storybook-btn-secondary" data-i18n="ui.splash.codex">天文工坊手记</button>
+          <button type="button" id="btnSplashPrologue" class="touch-target wood-ribbon storybook-btn-secondary" data-i18n="ui.splash.prologue">回看序章</button>
+          <button type="button" id="btnSplashEditor" class="touch-target wood-ribbon storybook-btn-secondary" data-i18n="ui.splash.editor">工坊编辑</button>
+          <button type="button" id="btnSplashAbout" class="touch-target wood-ribbon storybook-btn-secondary" data-i18n="ui.splash.about">关于与隐私</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app" class="app-shell">
+    <div class="sky-bed" aria-hidden="true">
+      <img
+        class="play-bg-img"
+        id="playBgImg"
+        src="./assets/m6-storybook/bg_play_storybook.webp"
+        alt=""
+      />
+      <div class="play-bg-fallback"></div>
+    </div>
+
+    <div class="hud-top">
+      <div class="parchment-tag hud-status" id="hudStatus" title="关卡状态" data-i18n-attr="title:ui.hud.statusTitle">
+        <span id="levelId">—</span>
+        <span class="hud-sep" aria-hidden="true">·</span>
+        <span><span data-i18n="ui.hud.steps">步数</span> <strong id="stepCount">0</strong></span>
+        <span class="hud-sep" aria-hidden="true">·</span>
+        <span class="hud-stars" id="hudStars" title="最佳星级" aria-label="最佳星级" data-i18n-attr="title:ui.hud.bestStars;aria-label:ui.hud.bestStars">☆☆☆</span>
+        <span class="hud-sep" aria-hidden="true">·</span>
+        <span><span data-i18n="ui.hud.undo">撤销</span> <strong id="undoDepth">0</strong></span>
+        <span class="debug-only hud-debug" hidden>
+          <span class="hud-sep">·</span>
+          <span id="engineMode">…</span>
+          <span class="hud-sep">·</span>
+          <span id="hash">—</span>
+          <span class="hud-sep">·</span>
+          <span id="levelRawId">—</span>
+        </span>
+      </div>
+      <div class="hud-top-actions">
+        <button type="button" id="btnHint" class="wood-seal touch-target" title="提示" aria-label="打开提示" data-i18n-attr="title:ui.hud.hint;aria-label:ui.hud.hintAria">
+          <span class="wood-seal-glyph" aria-hidden="true" data-i18n="ui.hud.hintSeal">提示</span>
+        </button>
+        <button type="button" id="btnMute" class="wood-seal touch-target" title="音量" aria-label="音量与静音" aria-haspopup="dialog" aria-expanded="false" aria-controls="audioPanel" data-i18n-attr="title:ui.hud.mute;aria-label:ui.hud.muteAria">
+          <img id="muteIcon" src="./assets/m7-unified/ui/icon_sound_on.png" alt="" width="22" height="22" />
+        </button>
+        <button type="button" id="btnStarChart" class="wood-seal touch-target" title="星图选关" aria-label="星图选关" data-i18n-attr="title:ui.hud.chart;aria-label:ui.hud.chartAria">
+          <img src="./assets/m7-unified/ui/icon_levels.png" alt="" width="22" height="22" />
+        </button>
+        <button type="button" id="btnCodex" class="wood-seal touch-target" title="天文工坊手记" aria-label="天文工坊手记" data-i18n-attr="title:ui.hud.codexAria;aria-label:ui.hud.codexAria">
+          <span class="wood-seal-glyph" aria-hidden="true" data-i18n="ui.hud.codexSeal">手记</span>
+        </button>
+        <button type="button" id="btnAbout" class="wood-seal touch-target" title="关于与隐私" aria-label="关于与隐私" data-i18n-attr="title:ui.hud.about;aria-label:ui.hud.aboutAria">
+          <span class="wood-seal-glyph" aria-hidden="true">i</span>
+        </button>
+      </div>
+    </div>
+
+    <section class="board-wrap" id="boardWrap">
+      <div id="microHint" class="hint-bar bookmark-hint" hidden role="status"></div>
+      <div id="swipeCoach" class="swipe-coach parchment-page" hidden>
+        <p id="swipeCoachText" data-i18n="ui.coach.swipe">在棋盘上用手指滑动来走一步：向上是北，向下是南，向左是西，向右是东。轻轻点按，或很短的拖动，不会移动。然后把眼前的星箱推到灯台上。</p>
+        <button type="button" id="btnSwipeCoachDismiss" class="touch-target wood-ribbon compact" data-i18n="ui.coach.dismiss">知道了</button>
+      </div>
+      <div id="narrativeBubble" class="narrative-bubble" hidden role="status" aria-live="polite">
+        <div class="narrative-portrait-wrap" aria-hidden="true">
+          <img class="narrative-portrait is-missing" alt="" />
+        </div>
+        <div class="narrative-copy">
+          <strong class="narrative-speaker"></strong>
+          <span class="narrative-text"></span>
+        </div>
+      </div>
+      <div id="banner" class="banner" role="status"></div>
+      <div class="board-stage">
+        <canvas id="board" class="board-island" width="640" height="400" aria-label="失序的天文工坊棋盘" data-i18n-attr="aria-label:ui.hud.boardAria"></canvas>
+      </div>
+      <div id="winOverlay" class="win-overlay" hidden>
+        <div class="win-card parchment-page">
+          <div id="winStars" class="win-stars" aria-label="通关星级" data-i18n-attr="aria-label:ui.win.starsAria">☆☆☆</div>
+          <p id="winStarMeta" class="win-star-meta" data-i18n="ui.win.stepsPlaceholder">步数 —</p>
+          <h2 data-i18n="ui.win.aligned">星图对齐</h2>
+          <p id="winClearMode" data-i18n="ui.win.cleared">关卡通过</p>
+          <div class="win-actions">
+            <button type="button" id="btnShareCard" class="touch-target wood-plaque primary" data-i18n="ui.win.share">导出战绩卡</button>
+            <button type="button" id="btnReplayClear" class="touch-target wood-ribbon" data-i18n="ui.win.replay">星轨回放</button>
+            <button type="button" id="btnNextLevel" class="touch-target wood-ribbon" data-i18n="ui.win.next">下一关</button>
+            <button type="button" id="btnBackChart" class="touch-target wood-ribbon" data-i18n="ui.win.backChart">返回星图</button>
+          </div>
+        </div>
+      </div>
+      <div id="replayDock" class="replay-dock parchment-page" hidden aria-hidden="true">
+        <div class="replay-dock-copy">
+          <strong data-i18n="ui.replay.title">星轨回放</strong>
+          <span id="replayProgress">0 / 0</span>
+        </div>
+        <div class="replay-dock-actions">
+          <button type="button" id="btnReplayPlay" class="touch-target wood-ribbon compact" data-i18n="ui.replay.play">播放</button>
+          <button type="button" id="btnReplayBack" class="touch-target wood-ribbon compact" aria-label="后退一步" data-i18n-attr="aria-label:ui.replay.back">‹</button>
+          <button type="button" id="btnReplayFwd" class="touch-target wood-ribbon compact" aria-label="前进一步" data-i18n-attr="aria-label:ui.replay.fwd">›</button>
+          <button type="button" id="btnReplaySpeed" class="touch-target wood-ribbon compact">1×</button>
+          <button type="button" id="btnReplayClose" class="touch-target wood-ribbon compact" data-i18n="ui.replay.close">关闭</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="hud-bottom" aria-label="操作" data-i18n-attr="aria-label:ui.hud.actionsAria">
+      <div class="wood-bar action-capsule">
+        <button type="button" id="btnSwitch" class="action-chip touch-target" title="交灯" hidden data-i18n-attr="title:ui.hud.switch">
+          <img src="./assets/m7-unified/ui/icon_swap.png" alt="" width="22" height="22" />
+          <span data-i18n="ui.hud.switch">交灯</span>
+        </button>
+        <button type="button" id="btnUndo" class="action-chip touch-target" title="撤销 / 长按连撤" data-i18n-attr="title:ui.hud.undoTitle">
+          <img src="./assets/m7-unified/ui/icon_undo.png" alt="" width="22" height="22" />
+          <span data-i18n="ui.hud.undoBtn">撤销</span>
+        </button>
+        <button type="button" id="btnReset" class="action-chip hold-btn touch-target" title="长按重置" data-i18n-attr="title:ui.hud.resetTitle">
+          <img src="./assets/m7-unified/ui/icon_reset.png" alt="" width="22" height="22" />
+          <span class="hold-label" data-i18n="ui.hud.reset">重置</span>
+          <span class="hold-progress" id="resetProgress" aria-hidden="true"></span>
+        </button>
+        <button type="button" id="btnContext" class="action-chip touch-target" title="等潮" hidden data-i18n-attr="title:ui.hud.wait">
+          <img src="./assets/m7-unified/ui/icon_wait.png" alt="" width="22" height="22" />
+          <span id="btnContextLabel" data-i18n="ui.hud.wait">等潮</span>
+        </button>
+        <button type="button" id="btnContextAlt" class="action-chip touch-target" title="等潮" hidden data-i18n-attr="title:ui.hud.wait">
+          <img src="./assets/m7-unified/ui/icon_wait.png" alt="" width="22" height="22" />
+          <span id="btnContextAltLabel" data-i18n="ui.hud.wait">等潮</span>
+        </button>
+      </div>
+      <p id="kbLegend" class="kb-legend" aria-hidden="true" data-i18n="ui.hud.kbLegend">方向键 / WASD 移动 · Z 撤销 · 长按 R 重置 · H 提示 · 空格 等潮 · E 镜面 · M 静音</p>
+    </aside>
+
+    <!-- Hint drawer is a shell-level overlay (not inside board-wrap) so it stacks above .hud-bottom. -->
+    <div id="hintDrawer" class="hint-drawer" hidden aria-hidden="true">
+      <div class="hint-drawer-panel parchment-page" role="dialog" aria-modal="true" aria-labelledby="hintDrawerTitle">
+        <header class="hint-drawer-head">
+          <h2 id="hintDrawerTitle" data-i18n="ui.hint.title">星灯提示</h2>
+          <button type="button" id="btnCloseHint" class="touch-target wood-ribbon compact" aria-label="关闭提示" data-i18n="ui.hint.close" data-i18n-attr="aria-label:ui.hint.close">关闭</button>
+        </header>
+        <p class="hint-drawer-lead" data-i18n="ui.hint.lead">三层渐进提示，不剧透整条金色路线。</p>
+        <p id="hintLevelWhisper" class="hint-level-whisper" hidden></p>
+        <div class="hint-tiers" id="hintTiers">
+          <section class="hint-tier" data-tier="1">
+            <button type="button" class="hint-tier-btn touch-target" data-reveal="1">
+              <span class="hint-tier-badge" data-i18n="ui.hint.badge1">一</span>
+              <span class="hint-tier-label" data-i18n="ui.hint.tier1">机制启发</span>
+            </button>
+            <div class="hint-tier-body" id="hintTier1" hidden></div>
+          </section>
+          <section class="hint-tier" data-tier="2">
+            <button type="button" class="hint-tier-btn touch-target" data-reveal="2" disabled>
+              <span class="hint-tier-badge" data-i18n="ui.hint.badge2">二</span>
+              <span class="hint-tier-label" data-i18n="ui.hint.tier2">阶段思路</span>
+            </button>
+            <div class="hint-tier-body" id="hintTier2" hidden></div>
+          </section>
+          <section class="hint-tier" data-tier="3">
+            <button type="button" class="hint-tier-btn touch-target" data-reveal="3" disabled>
+              <span class="hint-tier-badge" data-i18n="ui.hint.badge3">三</span>
+              <span class="hint-tier-label" data-i18n="ui.hint.tier3">单步指引</span>
+            </button>
+            <div class="hint-tier-body" id="hintTier3" hidden></div>
+            <button type="button" id="btnHintNextStep" class="touch-target wood-ribbon compact hint-next-step" hidden data-i18n="ui.hint.nextBeat">再看下一拍</button>
+          </section>
+        </div>
+        <p class="hint-drawer-foot" data-i18n="ui.hint.foot">使用提示通关会在星图记为「提示通关」；无提示再通关可升级为「独立通关」。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal starchart-modal" id="starChart" aria-hidden="true">
+    <div class="starchart-panel parchment-scroll">
+      <img
+        class="chart-bg-img"
+        id="chartBgImg"
+        src="./assets/m6-storybook/bg_starchart_parchment.webp"
+        alt=""
+        aria-hidden="true"
+      />
+      <header class="starchart-head">
+        <div class="starchart-title-block">
+          <h2 data-i18n="ui.chart.title">星座星图</h2>
+          <p class="progress-line"><span data-i18n="ui.chart.progress">已点亮</span> <strong id="chartProgress">0</strong> / <span id="chartProgressDenom">100</span></p>
+          <p class="chart-hidden-meta" id="chartHiddenMeta" hidden data-i18n="ui.chart.hiddenLocked">秘星未启</p>
+          <p class="chart-legend" id="chartLegend" aria-label="通关图例" data-i18n-attr="aria-label:ui.chart.legendAria">
+            <span class="chart-legend-item solo" title="独立通关：未使用提示" data-i18n="ui.chart.legendSolo" data-i18n-attr="title:ui.chart.legendSoloTitle">✦ 独立通关</span>
+            <span class="chart-legend-item hinted" title="提示通关：使用过提示" data-i18n="ui.chart.legendHinted" data-i18n-attr="title:ui.chart.legendHintedTitle">✧ 提示通关</span>
+            <span class="chart-legend-item stars" title="步数星级" data-i18n="ui.chart.legendStars" data-i18n-attr="title:ui.chart.legendStarsTitle">★ 最优步</span>
+          </p>
+        </div>
+        <div class="starchart-head-actions">
+          <button type="button" id="btnHiddenPreview" class="touch-target wood-ribbon compact" aria-pressed="false" data-i18n="ui.chart.previewHidden">预览秘星</button>
+          <button type="button" id="btnChartDaily" class="touch-target wood-ribbon compact" data-i18n="ui.chart.daily">每日星盘</button>
+          <button type="button" id="btnChartEditor" class="touch-target wood-ribbon compact" data-i18n="ui.chart.editor">工坊编辑</button>
+          <button type="button" id="btnContinue" class="touch-target wood-plaque primary compact" data-i18n="ui.chart.continue">继续游玩</button>
+          <button type="button" id="btnCloseChart" class="touch-target wood-ribbon compact" aria-label="关闭星图" data-i18n="ui.chart.close" data-i18n-attr="aria-label:ui.chart.closeAria">关闭</button>
+        </div>
+      </header>
+      <div class="zone-tabs bookmark-tabs" id="zoneTabs" role="tablist"></div>
+      <div class="starchart-body" id="starchartBody">
+        <div class="star-stage" id="starStage">
+          <svg id="constellationSvg" class="constellation-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div id="starNodes" class="star-nodes" role="list" aria-label="星座选关" data-i18n-attr="aria-label:ui.chart.nodesAria"></div>
+        </div>
+      </div>
+      <details class="demo-fold debug-only" hidden>
+        <summary class="touch-target" data-i18n="ui.chart.demoSummary">演示关（非战役）</summary>
+        <div id="demoLevelList" class="demo-list"></div>
+      </details>
+    </div>
+  </div>
+
+  <!-- M3 + PR-C Pro picture-book offline level editor -->
+  <div id="editorOverlay" class="editor-overlay" hidden aria-hidden="true">
+    <div class="editor-panel parchment-scroll" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+      <header class="editor-head">
+        <div>
+          <h2 id="editorTitle" data-i18n="ui.editor.title">绘本工坊编辑器 Pro</h2>
+          <p class="editor-lead" data-i18n="ui.editor.lead">撤回重做 · 四域元件与折痕 · 精选短码 · WASM 验算</p>
+        </div>
+        <button type="button" id="btnEditorClose" class="touch-target wood-ribbon compact" aria-label="关闭编辑器" data-i18n="ui.editor.close" data-i18n-attr="aria-label:ui.editor.closeAria">关闭</button>
+      </header>
+      <div class="editor-toolbar">
+        <label class="editor-size"><span data-i18n="ui.editor.width">宽</span>
+          <input type="number" id="editorWidth" min="3" max="12" value="7" />
+        </label>
+        <label class="editor-size"><span data-i18n="ui.editor.height">高</span>
+          <input type="number" id="editorHeight" min="3" max="12" value="5" />
+        </label>
+        <button type="button" id="btnEditorResize" class="touch-target wood-ribbon compact" data-i18n="ui.editor.resize">调整尺寸</button>
+        <button type="button" id="btnEditorUndo" class="touch-target wood-ribbon compact" title="撤回" data-i18n="ui.editor.undo" data-i18n-attr="title:ui.editor.undo">撤回</button>
+        <button type="button" id="btnEditorRedo" class="touch-target wood-ribbon compact" title="重做" data-i18n="ui.editor.redo" data-i18n-attr="title:ui.editor.redo">重做</button>
+        <button type="button" id="btnEditorBuiltins" class="touch-target wood-ribbon compact" data-i18n="ui.editor.builtins">精选短码</button>
+        <div id="editorDomainTabs" class="editor-domain-tabs bookmark-tabs" role="tablist" aria-label="分域画笔" data-i18n-attr="aria-label:ui.editor.domainsAria"></div>
+        <div id="editorPalette" class="editor-palette" role="toolbar" aria-label="画笔" data-i18n-attr="aria-label:ui.editor.paletteAria"></div>
+      </div>
+      <div class="editor-body">
+        <canvas id="editorCanvas" width="420" height="300" aria-label="关卡编辑棋盘" data-i18n-attr="aria-label:ui.editor.canvasAria"></canvas>
+        <aside class="editor-side parchment-page">
+          <p id="editorStatus" class="editor-status" data-i18n="ui.editor.status">点选画笔，在棋盘上绘制。点同一元件可旋转属性。</p>
+          <p id="editorSeamMeta" class="editor-seam-meta" data-i18n="ui.editor.seamNone">折痕：无</p>
+          <p id="editorSolveResult" class="editor-solve-result" hidden></p>
+          <div class="editor-actions">
+            <button type="button" id="btnEditorVerify" class="touch-target wood-plaque primary" data-i18n="ui.editor.verify">一键验算</button>
+            <button type="button" id="btnEditorPlay" class="touch-target wood-ribbon" data-i18n="ui.editor.play">试玩</button>
+            <button type="button" id="btnEditorExport" class="touch-target wood-ribbon" data-i18n="ui.editor.export">导出短码</button>
+            <button type="button" id="btnEditorImport" class="touch-target wood-ribbon" data-i18n="ui.editor.import">导入短码</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <div id="builtinDrawer" class="builtin-drawer" hidden aria-hidden="true">
+    <div class="builtin-drawer-panel parchment-page" role="dialog" aria-modal="true" aria-labelledby="builtinTitle">
+      <header class="builtin-drawer-head">
+        <div>
+          <h2 id="builtinTitle" data-i18n="ui.builtin.title">精选挑战短码</h2>
+          <p class="builtin-lead" data-i18n="ui.builtin.lead">10 道 AW1 短码，全部经求解器验证可解。</p>
+        </div>
+        <button type="button" id="btnBuiltinClose" class="touch-target wood-ribbon compact" aria-label="关闭短码抽屉" data-i18n="ui.builtin.close" data-i18n-attr="aria-label:ui.builtin.closeAria">关闭</button>
+      </header>
+      <div id="builtinList" class="builtin-list" role="list"></div>
+    </div>
+  </div>
+
+  <!-- PR-C daily star chart + streak calendar -->
+  <div id="dailyOverlay" class="daily-overlay" hidden aria-hidden="true">
+    <div class="daily-panel parchment-scroll" role="dialog" aria-modal="true" aria-labelledby="dailyTitle">
+      <header class="daily-head">
+        <div>
+          <h2 id="dailyTitle" data-i18n="ui.daily.title">每日星盘挑战</h2>
+          <p class="daily-lead" id="dailyLead" data-i18n="ui.daily.lead">同一日期，所有设备同一道离线挑战。</p>
+        </div>
+        <button type="button" id="btnDailyClose" class="touch-target wood-ribbon compact" aria-label="关闭每日星盘" data-i18n="ui.daily.close" data-i18n-attr="aria-label:ui.daily.closeAria">关闭</button>
+      </header>
+      <section class="daily-today parchment-page">
+        <p class="daily-date" id="dailyDateLabel">—</p>
+        <p class="daily-challenge-meta" id="dailyChallengeMeta" data-i18n="ui.daily.loading">今日挑战加载中…</p>
+        <p class="daily-streak-line" id="dailyStreakLine" data-i18n="ui.daily.streakPlaceholder">连胜 — · 最长 —</p>
+        <div class="daily-actions">
+          <button type="button" id="btnDailyPlay" class="touch-target wood-plaque primary" data-i18n="ui.daily.play">开始今日挑战</button>
+          <button type="button" id="btnDailyShare" class="touch-target wood-ribbon" hidden data-i18n="ui.daily.share">导出今日战绩卡</button>
+        </div>
+      </section>
+      <section class="daily-calendar-wrap">
+        <div class="daily-cal-nav">
+          <button type="button" id="btnDailyPrevMonth" class="touch-target wood-ribbon compact" aria-label="上月" data-i18n-attr="aria-label:ui.daily.prevMonth">‹</button>
+          <h3 id="dailyMonthLabel">—</h3>
+          <button type="button" id="btnDailyNextMonth" class="touch-target wood-ribbon compact" aria-label="下月" data-i18n-attr="aria-label:ui.daily.nextMonth">›</button>
+        </div>
+        <div class="daily-weekday" aria-hidden="true">
+          <span data-i18n="ui.daily.wd0">日</span><span data-i18n="ui.daily.wd1">一</span><span data-i18n="ui.daily.wd2">二</span><span data-i18n="ui.daily.wd3">三</span><span data-i18n="ui.daily.wd4">四</span><span data-i18n="ui.daily.wd5">五</span><span data-i18n="ui.daily.wd6">六</span>
+        </div>
+        <div id="dailyCalendar" class="daily-calendar" role="grid" aria-label="连胜日历" data-i18n-attr="aria-label:ui.daily.calAria"></div>
+        <p class="daily-cal-legend">
+          <span class="cal-dot lit"></span> <span data-i18n="ui.daily.legendDone">已打卡</span>
+          <span class="cal-dot optimal"></span> <span data-i18n="ui.daily.legendOptimal">最优步</span>
+          <span class="cal-dot solo"></span> <span data-i18n="ui.daily.legendSolo">独立</span>
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <div id="shareCardPreview" class="share-card-preview" hidden aria-hidden="true">
+    <div class="share-card-panel parchment-page" role="dialog" aria-modal="true" aria-labelledby="shareCardTitle">
+      <header class="share-card-head">
+        <h2 id="shareCardTitle" data-i18n="ui.share.title">无水印战绩卡</h2>
+        <button type="button" id="btnShareCardClose" class="touch-target wood-ribbon compact" aria-label="关闭预览" data-i18n="ui.share.close" data-i18n-attr="aria-label:ui.share.closeAria">关闭</button>
+      </header>
+      <canvas id="shareCardCanvas" width="1080" height="1350" aria-label="战绩卡预览" data-i18n-attr="aria-label:ui.share.canvasAria"></canvas>
+      <div class="share-card-actions">
+        <button type="button" id="btnShareCardSave" class="touch-target wood-plaque primary" data-i18n="ui.share.save">保存 PNG</button>
+        <button type="button" id="btnShareCardAgain" class="touch-target wood-ribbon" data-i18n="ui.share.again">重新生成</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="shortcodeModal" class="modal shortcode-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="shortcodeTitle">
+    <div class="card about-card parchment-page shortcode-card">
+      <h3 id="shortcodeTitle" data-i18n="ui.shortcode.title">挑战短码</h3>
+      <p id="shortcodeLead" class="shortcode-lead" data-i18n="ui.shortcode.lead">复制或粘贴离线短码，与友人分享自制关卡。</p>
+      <textarea id="shortcodeText" class="shortcode-text" rows="5" spellcheck="false" aria-label="短码" data-i18n-attr="aria-label:ui.shortcode.textAria"></textarea>
+      <p id="shortcodeError" class="shortcode-error" hidden role="alert"></p>
+      <div class="privacy-actions shortcode-actions">
+        <button type="button" id="btnShortcodeCopy" class="touch-target wood-plaque primary" data-i18n="ui.shortcode.copy">复制</button>
+        <button type="button" id="btnShortcodeApply" class="touch-target wood-ribbon" data-i18n="ui.shortcode.apply">导入并试玩</button>
+        <button type="button" id="btnShortcodeClose" class="touch-target wood-ribbon" data-i18n="ui.shortcode.close">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PR-J: confirm reset progress -->
+  <div class="modal" id="saveResetConfirm" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="saveResetTitle">
+    <div class="card about-card parchment-page exit-card">
+      <h3 id="saveResetTitle" data-i18n="ui.save.resetTitle">确认重置进度？</h3>
+      <p id="saveResetBody" class="exit-confirm-body" data-i18n="ui.save.resetBody">将清除 100 关进度、星级、手记成就、每日连胜与部分偏好。语言设置会保留。此操作不可撤销。</p>
+      <div class="privacy-actions">
+        <button type="button" id="btnSaveResetConfirm" class="touch-target wood-plaque primary" data-i18n="ui.save.resetConfirm">确认重置</button>
+        <button type="button" id="btnSaveResetCancel" class="touch-target wood-ribbon" data-i18n="ui.save.resetCancel">再想想</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- M2 picture-book audio settings (mute + BGM/SFX volumes) -->
+  <div id="audioPanelBackdrop" class="audio-panel-backdrop" hidden></div>
+  <div id="audioPanel" class="audio-panel parchment-page" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="audioPanelTitle">
+    <header class="audio-panel-head">
+      <h2 id="audioPanelTitle" data-i18n="ui.audio.title">星灯音量</h2>
+      <button type="button" id="audioPanelClose" class="touch-target wood-ribbon compact" aria-label="关闭音量面板" data-i18n="ui.audio.close" data-i18n-attr="aria-label:ui.audio.closeAria">关闭</button>
+    </header>
+    <p class="audio-panel-lead" data-i18n="ui.audio.lead">柔和绘本配乐与层叠音效，均可单独调节。</p>
+    <label class="audio-mute-row touch-target" for="audioMuteToggle">
+      <span class="audio-mute-copy">
+        <strong data-i18n="ui.audio.mute">静音</strong>
+        <span data-i18n="ui.audio.muteDesc">关闭全部背景乐与音效</span>
+      </span>
+      <input type="checkbox" id="audioMuteToggle" role="switch" />
+      <span class="audio-switch" aria-hidden="true"></span>
+    </label>
+    <label class="audio-slider-row" for="audioBgmVol">
+      <span class="audio-slider-meta">
+        <strong data-i18n="ui.audio.bgm">背景乐</strong>
+        <span id="audioTrackLabel" class="audio-track-pill" data-track="cover" data-i18n="ui.audio.trackCover">封面</span>
+      </span>
+      <input type="range" id="audioBgmVol" min="0" max="100" value="55" step="1" aria-valuemin="0" aria-valuemax="100" />
+    </label>
+    <label class="audio-slider-row" for="audioSfxVol">
+      <span class="audio-slider-meta">
+        <strong data-i18n="ui.audio.sfx">音效</strong>
+        <span class="audio-track-pill soft" data-i18n="ui.audio.sfxPill">层叠反馈 · 归星座和声</span>
+      </span>
+      <input type="range" id="audioSfxVol" min="0" max="100" value="70" step="1" aria-valuemin="0" aria-valuemax="100" />
+    </label>
+    <p class="audio-panel-footnote" data-i18n="ui.audio.footnote">归星座点亮和声叠层跟随「音效」音量与静音开关，离线本地播放。</p>
+  </div>
+
+  <div class="modal" id="about" aria-hidden="true">
+    <div class="card about-card parchment-page">
+      <h3 data-i18n="ui.about.title">关于与隐私</h3>
+      <section>
+        <h4 data-i18n="ui.about.versionH">版本与运行方式</h4>
+        <p id="aboutVersionP" data-i18n="ui.about.versionP">当前版本 <strong>v0.1.0</strong>。本作为纯离线单机益智游戏，无需联网即可游玩；无内购、无广告、无体力限制。</p>
+      </section>
+      <section>
+        <h4 data-i18n="ui.about.privacyH">隐私说明</h4>
+        <p id="aboutPrivacyP" data-i18n="ui.about.privacyP">本游戏不联网、不接入第三方广告或统计 SDK，不收集、不上传任何个人数据或设备标识。关卡进度、静音与背景乐/音效音量偏好、以及隐私确认状态仅保存在您的设备本地，卸载或清除应用数据即可删除。</p>
+        <p id="privacyPolicyLinkWrap" class="privacy-link-line" hidden>
+          <span data-i18n="ui.about.privacyLinkPrefix">完整隐私政策网页：</span><a id="privacyPolicyLink" href="#" target="_blank" rel="noopener noreferrer" data-i18n="ui.about.privacyLink">查看《失序的天文工坊》隐私政策</a>
+        </p>
+      </section>
+      <section>
+        <h4 data-i18n="ui.about.ageH">适龄提示（8+）</h4>
+        <p data-i18n="ui.about.ageP">本作是纯规则推理的益智单机游戏，不含暴力内容与随机付费机制，适合 <strong>8 周岁及以上</strong>玩家。</p>
+      </section>
+      <section>
+        <h4 data-i18n="ui.about.storyH">绘本与手记</h4>
+        <p data-i18n="ui.about.storyP">首次进入可阅读三幕水彩序章；亦可随时回看。通关分域与终章会触发星座点亮与「星盘复明」演出，均可在手记中回顾。</p>
+        <div class="privacy-actions about-extra-actions">
+          <button type="button" id="btnAboutPrologue" class="touch-target wood-ribbon" data-i18n="ui.about.prologueBtn">回看序章</button>
+          <button type="button" id="btnAboutCodex" class="touch-target wood-ribbon" data-i18n="ui.about.codexBtn">打开天文工坊手记</button>
+          <button type="button" id="btnAboutEnding" class="touch-target wood-ribbon" data-i18n="ui.about.endingBtn">回顾星盘复明</button>
+        </div>
+      </section>
+      <section class="about-diag-section" id="aboutDiagSection">
+        <h4 data-i18n="ui.about.diagH">匿名试玩诊断</h4>
+        <p data-i18n="ui.about.diagP">完全匿名、仅在你主动点击复制时生成、不自动上传。摘要只含版本、视口类别与各关通关/步数/卡关等玩法统计，不含设备标识、网络地址、姓名、账号、浏览凭证或定位。</p>
+        <div class="privacy-actions about-extra-actions about-diag-actions">
+          <button type="button" id="btnAnonDiagCopy" class="touch-target wood-plaque primary" data-i18n="ui.about.diagCopy">复制匿名卡关/步数摘要</button>
+          <button type="button" id="btnAnonDiagToggle" class="touch-target wood-ribbon" aria-expanded="false" aria-controls="anonDiagPreview" data-i18n="ui.about.diagPreview">预览摘要</button>
+        </div>
+        <p id="anonDiagCopyStatus" class="about-diag-status" role="status" aria-live="polite" hidden></p>
+        <details id="anonDiagPreview" class="about-diag-preview">
+          <summary data-i18n="ui.about.diagSummary">纯文本摘要预览（可折叠）</summary>
+          <pre id="anonDiagText" class="about-diag-pre" tabindex="0"></pre>
+        </details>
+      </section>
+      <section>
+        <h4 data-i18n="ui.about.aigcH">原创与 AIGC 披露</h4>
+        <p data-i18n="ui.about.aigcP">核心玩法、100 道原创关卡（80 道主线 + 20 道秘星隐藏关）、循环配乐与音效，以及棋盘地砖、机关和界面控件等主要资产由我们原创制作。经 AI 辅助生成并已合规登记的包括：封面主视觉、手绘场景远景底图、星图羊皮纸底图、风格化角色精灵与头像，以及商店宣传辅助图。</p>
+      </section>
+      <section class="about-motion-section" id="aboutMotionSection">
+        <h4 data-i18n="ui.motion.sectionTitle">动效与无障碍</h4>
+        <label class="audio-mute-row touch-target about-motion-row" for="reducedMotionToggle">
+          <span class="audio-mute-copy">
+            <strong data-i18n="ui.motion.reduced">减弱动效</strong>
+            <span data-i18n="ui.motion.reducedDesc">关闭呼吸起伏、粒子与脉冲动画。也可跟随系统「减少动态效果」。</span>
+          </span>
+          <input type="checkbox" id="reducedMotionToggle" role="switch" aria-checked="false" />
+          <span class="audio-switch" aria-hidden="true"></span>
+        </label>
+        <label class="audio-mute-row touch-target about-motion-row" for="lowPowerToggle">
+          <strong data-i18n="ui.motion.lowPower">低功耗模式</strong>
+          <input type="checkbox" id="lowPowerToggle" role="switch" />
+          <span class="audio-switch" aria-hidden="true"></span>
+        </label>
+      </section>
+      <section class="about-save-section" id="aboutSaveSection">
+        <h4 data-i18n="ui.save.sectionTitle">离线存档迁移</h4>
+        <p data-i18n="ui.save.lead">导出或导入本机关卡进度、手记、成就、每日连胜与偏好。全程离线，含版本号与校验和；校验失败时不会改动现有存档。</p>
+        <div class="privacy-actions about-extra-actions about-save-actions">
+          <button type="button" id="btnSaveExportJson" class="touch-target wood-ribbon" data-i18n="ui.save.exportJson">导出 JSON 文件</button>
+          <button type="button" id="btnSaveExportCode" class="touch-target wood-ribbon" data-i18n="ui.save.exportCode">导出存档短码</button>
+          <button type="button" id="btnSaveImportJson" class="touch-target wood-ribbon" data-i18n="ui.save.importJson">导入 JSON 文件</button>
+          <button type="button" id="btnSaveImportCode" class="touch-target wood-ribbon" data-i18n="ui.save.importCode">导入存档短码</button>
+          <button type="button" id="btnSaveReset" class="touch-target wood-ribbon danger-ribbon" data-i18n="ui.save.reset">重置全部进度</button>
+        </div>
+        <input type="file" id="saveImportFile" accept="application/json,.json,.txt" hidden aria-label="选择存档 JSON 文件" data-i18n-attr="aria-label:ui.save.fileInputAria" />
+        <p id="saveMigrateStatus" class="about-diag-status" role="status" aria-live="polite" hidden></p>
+      </section>
+      <section>
+        <h4 data-i18n="ui.about.langH">语言 / Language</h4>
+        <p data-i18n="ui.lang.hint">选择游戏语言。设置仅保存在本机。</p>
+        <div id="localeSwitcher" class="locale-switcher privacy-actions about-extra-actions">
+          <button type="button" id="btnLocaleZhCN" class="touch-target wood-ribbon locale-btn" data-locale="zh-CN" data-i18n="ui.lang.zhCN">简体中文</button>
+          <button type="button" id="btnLocaleZhTW" class="touch-target wood-ribbon locale-btn" data-locale="zh-TW" data-i18n="ui.lang.zhTW">繁體中文</button>
+          <button type="button" id="btnLocaleEn" class="touch-target wood-ribbon locale-btn" data-locale="en" data-i18n="ui.lang.en">English</button>
+          <button type="button" id="btnLocaleJa" class="touch-target wood-ribbon locale-btn" data-locale="ja" data-i18n="ui.lang.ja">日本語</button>
+        </div>
+      </section>
+      <button type="button" id="aboutClose" class="touch-target wood-plaque primary" data-i18n="ui.about.close">关闭</button>
+    </div>
+  </div>
+
+  <!-- PR-B: 3-page watercolor prologue -->
+  <div class="modal prologue-modal" id="prologue" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="prologueTitle">
+    <div class="prologue-panel parchment-page">
+      <img id="prologueArt" class="prologue-art" src="./assets/m6-storybook/cover_storybook.webp" alt="" />
+      <div class="prologue-veil" aria-hidden="true"></div>
+      <header class="prologue-head">
+        <p class="prologue-kicker" data-i18n="ui.prologue.kicker">绘本序章</p>
+        <h3 id="prologueTitle" data-i18n="prologue.disorder.title">星盘失序</h3>
+        <p id="prologueBody" class="prologue-body" data-i18n="prologue.disorder.body">流星夜过，四页星图自己翻乱。</p>
+        <div class="prologue-dots" id="prologueDots" aria-hidden="true"></div>
+      </header>
+      <div class="privacy-actions prologue-actions">
+        <button type="button" id="btnProloguePrev" class="touch-target wood-ribbon" data-i18n="ui.prologue.prev">上一页</button>
+        <button type="button" id="btnPrologueNext" class="touch-target wood-plaque primary" data-i18n="ui.prologue.next">下一页</button>
+        <button type="button" id="btnPrologueSkip" class="touch-target wood-ribbon" data-i18n="ui.prologue.skip">跳过</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PR-B: domain constellation lighting ceremony -->
+  <div class="modal ceremony-modal" id="ceremony" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="ceremonyTitle">
+    <div class="ceremony-panel parchment-page">
+      <img id="ceremonyArt" class="ceremony-art" src="./assets/m6-storybook/bg_starchart_parchment.webp" alt="" />
+      <div class="ceremony-veil" aria-hidden="true"></div>
+      <div class="ceremony-stage">
+        <svg id="ceremonySvg" class="ceremony-svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      </div>
+      <div class="ceremony-copy">
+        <p class="prologue-kicker" id="ceremonySubtitle" data-i18n="ceremony.north.subtitle">齿轮工坊</p>
+        <h3 id="ceremonyTitle" data-i18n="ceremony.north.title">北域星座点亮</h3>
+        <p id="ceremonyLine" class="prologue-body" data-i18n="ceremony.north.line">灯火重新咬合。</p>
+      </div>
+      <div class="privacy-actions prologue-actions">
+        <button type="button" id="btnCeremonySkip" class="touch-target wood-plaque primary" data-i18n="ui.ceremony.continue">继续</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PR-B: ending card -->
+  <div class="modal ending-modal" id="ending" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="endingTitle">
+    <div class="ending-panel parchment-page">
+      <div class="ending-stage" id="endingStage" aria-hidden="true">
+        <img id="endingArt" class="ending-art" src="./assets/m6-storybook/cover_storybook.webp" alt="" />
+        <div class="ending-veil" aria-hidden="true"></div>
+        <div class="ending-dial" id="endingDial">
+          <span class="ending-dial-ring"></span>
+          <span class="ending-dial-core"></span>
+        </div>
+      </div>
+      <div class="ending-copy">
+        <p class="prologue-kicker" data-i18n="ui.ending.kicker">终章</p>
+        <h3 id="endingTitle" data-i18n="ending.title">星盘复明</h3>
+        <p id="endingLead" class="prologue-body" data-i18n="ending.lead">四页星图重新摊开。</p>
+        <p id="endingBody" class="ending-body" data-i18n="ending.body">失序的天文工坊，又听见自己的心跳。</p>
+      </div>
+      <div class="privacy-actions prologue-actions">
+        <button type="button" id="btnEndingCodex" class="touch-target wood-ribbon" data-i18n="ui.ending.openCodex">打开手记</button>
+        <button type="button" id="btnEndingSkip" class="touch-target wood-plaque primary" data-i18n="ui.ending.accept">收下这份光</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PR-B: codex -->
+  <div class="modal codex-modal" id="codex" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="codexTitle">
+    <div class="card about-card parchment-page codex-card">
+      <header class="codex-head">
+        <div>
+          <h3 id="codexTitle" data-i18n="ui.codex.title">天文工坊手记</h3>
+          <p class="codex-lead" data-i18n="ui.codex.lead">角色小传随分域揭晓；成就徽章按真实存档点亮。</p>
+        </div>
+        <button type="button" id="codexClose" class="touch-target wood-ribbon compact" aria-label="关闭手记" data-i18n="ui.codex.close" data-i18n-attr="aria-label:ui.codex.closeAria">关闭</button>
+      </header>
+      <div class="codex-tabs zone-tabs bookmark-tabs" role="tablist">
+        <button type="button" class="zone-tab active" id="codexTabLore" data-codex-tab="lore" role="tab" aria-selected="true" data-i18n="ui.codex.tabLore">角色与工坊</button>
+        <button type="button" class="zone-tab" id="codexTabAchievements" data-codex-tab="achievements" role="tab" aria-selected="false" data-i18n="ui.codex.tabAchievements">成就徽章墙</button>
+        <button type="button" class="zone-tab" id="codexTabReplay" data-codex-tab="replay" role="tab" aria-selected="false" data-i18n="ui.codex.tabReplay">演出回顾</button>
+      </div>
+      <div id="codexPaneLore" class="codex-pane" data-codex-pane="lore"></div>
+      <div id="codexPaneAchievements" class="codex-pane" data-codex-pane="achievements" hidden></div>
+      <div id="codexPaneReplay" class="codex-pane" data-codex-pane="replay" hidden>
+        <div class="privacy-actions about-extra-actions">
+          <button type="button" id="btnCodexPrologue" class="touch-target wood-ribbon" data-i18n="ui.codex.prologue">回看序章</button>
+          <button type="button" id="btnCodexCeremony" class="touch-target wood-ribbon" data-i18n="ui.codex.ceremony">回顾最近分域点亮</button>
+          <button type="button" id="btnCodexEnding" class="touch-target wood-ribbon" data-i18n="ui.codex.ending">回顾星盘复明</button>
+        </div>
+        <p id="codexReplayMeta" class="codex-lead" data-i18n="ui.codex.replayMeta">尚未触发的演出会显示为未解锁。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal privacy-modal" id="privacyConsent" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="privacyConsentTitle">
+    <div class="card about-card privacy-card parchment-page">
+      <h3 id="privacyConsentTitle" data-i18n="ui.privacy.title">隐私保护提示</h3>
+      <section>
+        <p data-i18n="ui.privacy.p1" data-i18n-html>欢迎来到<strong>《失序的天文工坊》</strong>。本作为纯离线单机益智游戏，无需联网，<strong>不收集或上传任何个人信息</strong>，不申请敏感设备权限。</p>
+      </section>
+      <section>
+        <p data-i18n="ui.privacy.p2">为保存您的通关进度与音效偏好，游戏仅在您的本机设备本地存储上述非个人数据。您可随时通过「关于与隐私」查看完整说明。</p>
+      </section>
+      <div class="privacy-actions">
+        <button type="button" id="btnPrivacyAccept" class="touch-target wood-plaque primary" data-i18n="ui.privacy.accept">同意并进入</button>
+        <button type="button" id="btnPrivacyDetails" class="touch-target wood-ribbon" data-i18n="ui.privacy.details">查看隐私说明</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal exit-modal" id="exitConfirm" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="exitConfirmTitle">
+    <div class="card about-card parchment-page exit-card">
+      <h3 id="exitConfirmTitle" data-i18n="ui.exit.title">确认离开</h3>
+      <p id="exitConfirmBody" class="exit-confirm-body" data-i18n="ui.exit.body">要离开当前界面吗？</p>
+      <div class="privacy-actions">
+        <button type="button" id="btnExitConfirm" class="touch-target wood-plaque primary" data-i18n="ui.exit.confirm">确认</button>
+        <button type="button" id="btnExitCancel" class="touch-target wood-ribbon" data-i18n="ui.exit.cancel">继续游玩</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="gamepadToast" class="gamepad-toast parchment-page" hidden role="status" aria-live="polite">
+    <strong id="gamepadToastTitle" data-i18n="ui.gamepad.guideTitle">手柄操作指南</strong>
+    <p id="gamepadToastBody" data-i18n="ui.gamepad.guideBody">用方向键或左摇杆移动。</p>
+    <ul class="gamepad-guide-list">
+      <li><span data-i18n="ui.gamepad.dpad">方向键</span> / <span data-i18n="ui.gamepad.stick">左摇杆</span></li>
+      <li><span data-i18n="ui.gamepad.btnA">A 键</span></li>
+      <li><span data-i18n="ui.gamepad.btnB">B 键</span></li>
+      <li><span data-i18n="ui.gamepad.btnX">X 键</span></li>
+      <li><span data-i18n="ui.gamepad.btnLT">LT：双键关卡的另一动作（等潮）</span></li>
+      <li><span data-i18n="ui.gamepad.btnY">Y 键</span></li>
+      <li><span data-i18n="ui.gamepad.btnLB">左肩键（LB）</span> / <span data-i18n="ui.gamepad.btnRB">右肩键（RB）</span></li>
+      <li><span data-i18n="ui.gamepad.btnStart">开始键</span></li>
+    </ul>
+    <button type="button" id="btnGamepadToastClose" class="touch-target wood-ribbon compact" data-i18n="ui.chart.close">关闭</button>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

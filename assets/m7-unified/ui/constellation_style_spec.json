@@ -1,0 +1,74 @@
+{
+  "project": "SINKING-STAR-001",
+  "title": "失序的天文工坊",
+  "asset": "constellation_style_spec",
+  "created_date": "2026-12-03",
+  "notes": "M7 羊皮纸星图暖色三态节点与连线规范（DESIGN.md §6.5）。替代深色星空版 ui/constellation_style_spec.json。",
+  "nodes": {
+    "locked": {
+      "id": "star_node_locked",
+      "label": "未点亮 · 暖锡星",
+      "png": "m7-unified/ui/star_node_locked.png",
+      "size_px": 128,
+      "colors": {
+        "star": "#8C7A62",
+        "core": "#EAE0CC",
+        "glow": "rgba(140,122,98,0.35)"
+      },
+      "css": {
+        "filter": "drop-shadow(0 0 4px rgba(140,122,98,0.35))",
+        "opacity": 0.92,
+        "animation": "none"
+      }
+    },
+    "current": {
+      "id": "star_node_current",
+      "label": "当前 · 金环脉冲星",
+      "png": "m7-unified/ui/star_node_current.png",
+      "size_px": 128,
+      "colors": {
+        "ring": "#D4A143",
+        "star": "#D4A143",
+        "core": "#FFF9EC",
+        "glow": "rgba(212,161,67,0.65)"
+      },
+      "css": {
+        "filter": "drop-shadow(0 0 8px rgba(212,161,67,0.85))",
+        "opacity": 1,
+        "animation": "star-pulse-current 1.8s ease-in-out infinite"
+      }
+    },
+    "cleared": {
+      "id": "star_node_cleared",
+      "label": "已点亮 · 璀璨金星芒",
+      "png": "m7-unified/ui/star_node_cleared.png",
+      "size_px": 128,
+      "colors": {
+        "ray": "#F5DE9E",
+        "star": "#D4A143",
+        "core": "#FFFDF5",
+        "afterglow": "rgba(111,169,165,0.35)"
+      },
+      "css": {
+        "filter": "drop-shadow(0 0 6px rgba(245,222,158,0.9)) drop-shadow(0 0 14px rgba(212,161,67,0.55))",
+        "opacity": 1,
+        "animation": "star-twinkle-cleared 2.6s ease-in-out infinite"
+      }
+    }
+  },
+  "lines": {
+    "locked": {
+      "stroke": "#B89F7A",
+      "stroke_opacity": 0.7,
+      "stroke_width_px": 1.5,
+      "dasharray": "4 6"
+    },
+    "cleared": {
+      "stroke": "#D4A143",
+      "stroke_opacity": 0.95,
+      "stroke_width_px": 2.25,
+      "dasharray": "none",
+      "filter": "drop-shadow(0 0 4px rgba(212,161,67,0.55))"
+    }
+  }
+}

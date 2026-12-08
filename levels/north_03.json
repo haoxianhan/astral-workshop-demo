@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "rule_version": "m0-v1.0",
+  "level_id": "north_03",
+  "world_or_fusion": "clockwork_north",
+  "grid": {
+    "width": 7,
+    "height": 6,
+    "wrap_edges": false
+  },
+  "seams": {
+    "vertical_x": null,
+    "horizontal_y": null
+  },
+  "tiles": [
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "floor",
+    "wall",
+    "floor",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "goal",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall"
+  ],
+  "entities": [
+    {
+      "id": 1,
+      "kind": "hero",
+      "x": 2,
+      "y": 3,
+      "is_active": true,
+      "capabilities": {
+        "push_strength": 0,
+        "can_pull": true,
+        "can_swap": false
+      }
+    },
+    {
+      "id": 2,
+      "kind": "box",
+      "x": 3,
+      "y": 3,
+      "pushable": true,
+      "pullable": true,
+      "swappable": true
+    }
+  ],
+  "intended_mechanisms": [
+    "can_pull"
+  ],
+  "golden_solution": [
+    "W",
+    "N",
+    "N",
+    "E",
+    "E",
+    "S",
+    "S",
+    "S"
+  ],
+  "originality_checked": true,
+  "verification": {
+    "min_steps": 8,
+    "solver_status": "verified",
+    "final_state_hash": "975d6c887673d433"
+  }
+}

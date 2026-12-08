@@ -1,0 +1,908 @@
+{
+  "meta": {
+    "title": "失序的天文工坊",
+    "htmlLang": "zh-TW",
+    "shortName": "天文工坊"
+  },
+  "ui": {
+    "lang": {
+      "sectionTitle": "語言",
+      "zhCN": "简体中文",
+      "zhTW": "繁體中文",
+      "en": "English",
+      "ja": "日本語",
+      "hint": "選擇遊戲語言。設定僅儲存在本機。"
+    },
+    "gamepad": {
+      "connected": "手把已連線",
+      "disconnected": "手把已斷線",
+      "guideTitle": "手把操作指南",
+      "guideBody": "方向鍵 / 左搖桿：移動棋子或選單焦點。A 確認 · B 撤銷/返回 · X 喚鏡或等潮 · Y 提示 · LB/RB 切頁籤或重置 · Start 開啟星圖。",
+      "btnA": "A / Cross：確認",
+      "btnB": "B / Circle：撤銷或返回",
+      "btnX": "X / Square：喚鏡 / 等潮",
+      "btnY": "Y / Triangle：提示",
+      "btnLB": "LB：上一頁籤",
+      "btnRB": "RB：重置（點按）",
+      "btnStart": "Start：星圖 / 設定",
+      "dpad": "方向鍵：移動",
+      "stick": "左搖桿：移動（含死區）"
+    },
+    "splash": {
+      "aria": "標題封面",
+      "title": "失序的天文工坊",
+      "slogan": "把失序的星盤，一格一格推回去。",
+      "play": "開始探索",
+      "continuePlay": "繼續探索（已點亮 {n}/{total}）",
+      "chart": "星圖",
+      "daily": "每日星盤",
+      "codex": "天文工坊手記",
+      "prologue": "回看序章",
+      "editor": "工坊編輯",
+      "about": "關於與隱私",
+      "ageTitle": "適齡提示",
+      "ageAria": "適齡提示 8+",
+      "ageAlt": "8+ 適齡提示"
+    },
+    "hud": {
+      "statusTitle": "關卡狀態",
+      "steps": "步數",
+      "bestStars": "最佳星級",
+      "undo": "撤銷",
+      "hint": "提示",
+      "hintAria": "打開提示",
+      "mute": "音量",
+      "muteAria": "音量與靜音",
+      "chart": "星圖選關",
+      "chartAria": "星圖選關",
+      "codex": "手記",
+      "codexAria": "天文工坊手記",
+      "about": "關於與隱私",
+      "aboutAria": "關於與隱私",
+      "boardAria": "失序的天文工坊棋盤",
+      "switch": "交燈",
+      "undoBtn": "撤銷",
+      "undoTitle": "撤銷 / 長按連撤",
+      "reset": "重設",
+      "resetTitle": "長按重設",
+      "wait": "等潮",
+      "mirror": "喚鏡",
+      "waitSpaceHint": "（空白鍵仍可等潮）",
+      "hintSeal": "提示",
+      "codexSeal": "手記",
+      "customPlay": "工坊·試玩",
+      "customPlayTitle": "自製關卡試玩",
+      "demoPrefix": "演示",
+      "stepsLineBestMin": "本局 {steps} 步 · 最佳 {best} 步 · 最優 {min} 步",
+      "stepsLineBest": "本局 {steps} 步 · 最佳 {best} 步",
+      "mirrorWaitHint": "{mirror}（空白鍵仍可等潮）",
+      "bestStarsTitlePlain": "最佳 {n} 星",
+      "unclearedAlt": "尚未通關",
+      "actionsAria": "操作"
+    },
+    "win": {
+      "aligned": "星圖對齊",
+      "cleared": "關卡通過",
+      "solo": "獨立通關",
+      "hinted": "提示通關",
+      "daily": "每日星盤通關",
+      "custom": "自製關卡通過",
+      "stepsMeta": "本局 {steps} 步 · 最優 {min} 步",
+      "share": "匯出戰績卡",
+      "replay": "星軌回放",
+      "next": "下一關",
+      "backChart": "返回星圖",
+      "starsAria": "通關星級",
+      "dailyLine": "每日星盤通關 · {stars} · {date}",
+      "customLine": "自製關卡通過 · {stars}",
+      "hintedLine": "提示通關 · {stars} · 星圖記一枚柔星",
+      "soloLine": "獨立通關 · {stars} · 星圖點亮金星",
+      "stepsPlaceholder": "步數 —"
+    },
+    "replay": {
+      "title": "星軌回放",
+      "play": "播放",
+      "pause": "暫停",
+      "back": "後退一步",
+      "fwd": "前進一步",
+      "close": "關閉"
+    },
+    "hint": {
+      "title": "星燈提示",
+      "close": "關閉",
+      "lead": "三層漸進提示，不劇透整條金色路線。",
+      "tier1": "機制啟發",
+      "tier2": "階段思路",
+      "tier3": "單步指引",
+      "badge1": "一",
+      "badge2": "二",
+      "badge3": "三",
+      "nextBeat": "再看下一拍",
+      "foot": "使用提示通關會在星圖記為「提示通關」；無提示再通關可升級為「獨立通關」。"
+    },
+    "chart": {
+      "title": "星座星圖",
+      "progress": "已點亮",
+      "progressLine": "已點亮 {n} / {total}",
+      "hiddenLocked": "秘星未啟",
+      "legendAria": "通關圖例",
+      "legendSolo": "✦ 獨立通關",
+      "legendSoloTitle": "獨立通關：未使用提示",
+      "legendHinted": "✧ 提示通關",
+      "legendHintedTitle": "提示通關：使用過提示",
+      "legendStars": "★ 最優步",
+      "legendStarsTitle": "步數星級",
+      "previewHidden": "預覽秘星",
+      "daily": "每日星盤",
+      "editor": "工坊編輯",
+      "continue": "繼續遊玩",
+      "close": "關閉",
+      "closeAria": "關閉星圖",
+      "demoSummary": "演示關（非戰役）",
+      "nodesAria": "星座選關",
+      "zoneNorth": "北·齒輪工坊",
+      "zoneEast": "東·水銀鏡廳",
+      "zoneSouth": "南·潮汐浮萍渠",
+      "zoneWest": "西·稜鏡光室",
+      "zoneSeam": "星圖接縫",
+      "zoneHidden": "秘星·隱藏星象",
+      "hiddenOpen": "秘星已啟",
+      "northShort": "北",
+      "eastShort": "東",
+      "southShort": "南",
+      "westShort": "西",
+      "seamShort": "縫",
+      "hiddenShort": "秘",
+      "shareMark": "卡",
+      "starsSuffix": "{n}星",
+      "longPressReplay": "長按回放",
+      "doubleTapShare": "雙擊匯出戰績卡"
+    },
+    "editor": {
+      "title": "繪本工坊編輯器 Pro",
+      "lead": "撤回重做 · 四域元件與摺痕 · 精選短碼 · WASM 驗算",
+      "close": "關閉",
+      "closeAria": "關閉編輯器",
+      "width": "寬",
+      "height": "高",
+      "resize": "調整尺寸",
+      "undo": "撤回",
+      "redo": "重做",
+      "builtins": "精選短碼",
+      "domainsAria": "分域畫筆",
+      "paletteAria": "畫筆",
+      "canvasAria": "關卡編輯棋盤",
+      "status": "點選畫筆，在棋盤上繪製。點同一元件可旋轉屬性。",
+      "seamNone": "摺痕：無",
+      "verify": "一鍵驗算",
+      "play": "試玩",
+      "export": "匯出短碼",
+      "import": "匯入短碼",
+      "playBuiltin": "試玩",
+      "editBuiltin": "編輯",
+      "builtinMeta": " · 最優 {min} 步 · {id}",
+      "builtinLoadedStatus": "已載入精選：「{title}」，可繼續混編。",
+      "proStatus": "Pro：分域畫筆 · 折痕/潮汐 · 撤回重做 · 精選短碼。驗算不改正式存檔。",
+      "draftNotReady": "草稿未就緒：{errors}",
+      "verifying": "正在 WASM 離線驗算…",
+      "verifyFailDetail": "驗算失敗：{error}",
+      "solvable": "可解 · 最優 {min} 步 · 探索 {explored} 態",
+      "unsolvedBudget": "預算內未找到解（探索 {explored} 態）— 可能過難或不可達",
+      "unsolvable": "不可解 · 探索 {explored} 態",
+      "exportFailStatus": "匯出失敗：{error}",
+      "seamStatus": "折痕：{seams} · 撤回 {undo} / 重做 {redo}",
+      "seamV": "豎 @{n}",
+      "seamH": "橫 @{n}",
+      "seamNoneWord": "無",
+      "canYes": "可",
+      "canNo": "無",
+      "errMissingGrid": "缺少棋盤",
+      "errNeedHero": "需要至少一名機偶",
+      "errNeedGoal": "需要至少一個星盤（goal）",
+      "errTileMismatch": "地塊數量不匹配"
+    },
+    "builtin": {
+      "title": "精選挑戰短碼",
+      "lead": "10 道 AW1 短碼，全部經求解器驗證可解。",
+      "close": "關閉",
+      "closeAria": "關閉短碼抽屜"
+    },
+    "daily": {
+      "title": "每日星盤挑戰",
+      "lead": "同一日期，所有裝置同一道離線挑戰。",
+      "close": "關閉",
+      "closeAria": "關閉每日星盤",
+      "loading": "今日挑戰載入中…",
+      "streak": "目前連勝 {current} 天 · 最長 {best} 天",
+      "play": "開始今日挑戰",
+      "share": "匯出今日戰績卡",
+      "prevMonth": "上月",
+      "nextMonth": "下月",
+      "weekdays": [
+        "日",
+        "一",
+        "二",
+        "三",
+        "四",
+        "五",
+        "六"
+      ],
+      "calAria": "連勝日曆",
+      "legendDone": "已打卡",
+      "legendOptimal": "最優步",
+      "legendSolo": "獨立",
+      "challengeTitle": "每日星盤 · {date}",
+      "monthLabel": "{year}年{month}月",
+      "streakLine": "目前連勝 {current} 天 · 最長 {longest} 天 · 累計 {total} 日",
+      "clearedMeta": " · 已通關 {steps} 步{opt}",
+      "optimalMark": "（最優）",
+      "unclearedMeta": " · 尚未打卡",
+      "cellDone": " · 已打卡",
+      "cellMiss": " · 未打卡",
+      "domainDated": "每日星盤 · {date}",
+      "streakPlaceholder": "連勝 — · 最長 —",
+      "wd0": "日",
+      "wd1": "一",
+      "wd2": "二",
+      "wd3": "三",
+      "wd4": "四",
+      "wd5": "五",
+      "wd6": "六"
+    },
+    "share": {
+      "title": "無浮水印戰績卡",
+      "close": "關閉",
+      "closeAria": "關閉預覽",
+      "save": "儲存 PNG",
+      "again": "重新產生",
+      "canvasAria": "戰績卡預覽",
+      "aligned": "星圖對齊",
+      "hinted": "提示通關",
+      "solo": "獨立通關",
+      "stepsLine": "本局 {steps} 步",
+      "minLine": "最優 {min} 步",
+      "dateLine": "通關日期 {date}",
+      "footer": "離線戰績卡 · 無浮水印",
+      "defaultLevel": "未命名關卡",
+      "defaultWorld": "天文工坊",
+      "shareTitle": "失序的天文工坊 · 戰績卡",
+      "shareText": "無浮水印離線戰績卡",
+      "stepsWithMin": "本局 {steps} 步 · 最優 {min} 步",
+      "bestLine": "最佳紀錄 {steps} 步",
+      "gameTitle": "失序的天文工坊",
+      "customLevel": "自製關卡",
+      "workshop": "天文工坊",
+      "cardTitle": "失序的天文工坊 · 戰績卡",
+      "cardText": "無浮水印離線戰績卡"
+    },
+    "shortcode": {
+      "title": "挑戰短碼",
+      "lead": "複製或貼上離線短碼，與友人分享自製關卡。",
+      "textAria": "短碼",
+      "copy": "複製",
+      "apply": "匯入並試玩",
+      "close": "關閉",
+      "importTitle": "匯入挑戰短碼",
+      "exportTitle": "匯出挑戰短碼",
+      "importLead": "貼上友人分享的短碼，校驗通過後即可離線試玩或再混編。",
+      "exportLead": "一鍵複製短碼，離線分享自製關卡挑戰。"
+    },
+    "audio": {
+      "title": "星燈音量",
+      "close": "關閉",
+      "closeAria": "關閉音量面板",
+      "lead": "柔和繪本配樂與層疊音效，均可單獨調節。",
+      "mute": "靜音",
+      "muteDesc": "關閉全部背景樂與音效",
+      "bgm": "背景樂",
+      "sfx": "音效",
+      "sfxPill": "層疊回饋 · 歸星座和聲",
+      "footnote": "歸星座點亮和聲疊層跟隨「音效」音量與靜音開關，離線本地播放。",
+      "trackCover": "封面",
+      "trackNorth": "北·齒輪工坊",
+      "trackEast": "東·水銀鏡廳",
+      "trackSouth": "南·潮汐浮萍渠",
+      "trackWest": "西·稜鏡光室",
+      "trackSeam": "星圖接縫",
+      "trackChart": "星座星圖",
+      "unmutedTitle": "音量",
+      "mutedTitle": "已靜音 · 點開調節",
+      "unmuteAria": "取消靜音 / 打開音量",
+      "muteAria": "音量與靜音"
+    },
+    "about": {
+      "title": "關於與隱私",
+      "versionH": "版本與執行方式",
+      "versionP": "目前版本 v0.1.0。本作為純離線單機益智遊戲，無需連網即可遊玩；無內購項目、無廣告、無體力限制。",
+      "privacyH": "隱私說明",
+      "privacyP": "本遊戲不連網、不接入第三方廣告或統計 SDK，不收集、不上傳任何個人資料或裝置識別碼。關卡進度、靜音與背景樂/音效音量偏好、以及隱私確認狀態僅儲存在您的裝置上，解除安裝或清除應用程式資料即可刪除。",
+      "privacyLinkPrefix": "完整隱私政策網頁：",
+      "privacyLink": "查看《失序的天文工坊》隱私政策",
+      "ageH": "適齡提示（8+）",
+      "ageP": "本作是純規則推理的益智單機遊戲，不含暴力內容與隨機付費機制，適合 年滿 8 歲的玩家。",
+      "storyH": "繪本與手記",
+      "storyP": "首次進入可閱讀三幕水彩序章；亦可隨時回看。通關分域與終章會觸發星座點亮與「星盤復明」演出，均可在手記中回顧。",
+      "prologueBtn": "回看序章",
+      "codexBtn": "打開天文工坊手記",
+      "endingBtn": "回顧星盤復明",
+      "diagH": "匿名試玩診斷",
+      "diagP": "完全匿名、僅在你主動點選複製時產生、不自動上傳。摘要只含版本、檢視區大小分類與各關通關/步數/卡關等玩法統計，不含裝置識別碼、網路位址、姓名、帳號、瀏覽憑證或定位。",
+      "diagCopy": "複製匿名卡關/步數摘要",
+      "diagPreview": "預覽摘要",
+      "diagSummary": "純文字摘要預覽（可摺疊）",
+      "aigcH": "原創與 AIGC 披露",
+      "aigcP": "核心玩法、100 道原創關卡（80 道主線 + 20 道秘星隱藏關）、循環配樂與音效，以及棋盤地磚、機關和介面控制項等主要資產由我們原創製作。經 AI 輔助產生並已合規登記的包括：封面主視覺、手繪場景遠景底圖、星圖羊皮紙底圖、風格化角色精靈與頭像，以及商店宣傳輔助圖。",
+      "close": "關閉",
+      "langH": "語言"
+    },
+    "prologue": {
+      "kicker": "繪本序章",
+      "prev": "上一頁",
+      "next": "下一頁",
+      "skip": "跳過",
+      "finish": "進入工坊"
+    },
+    "ceremony": {
+      "continue": "繼續"
+    },
+    "ending": {
+      "kicker": "終章",
+      "openCodex": "打開手記",
+      "accept": "收下這份光"
+    },
+    "codex": {
+      "title": "天文工坊手記",
+      "lead": "角色小傳隨分域揭曉；成就徽章按真實存檔點亮。",
+      "close": "關閉",
+      "closeAria": "關閉手記",
+      "tabLore": "角色與工坊",
+      "tabAchievements": "成就徽章牆",
+      "tabReplay": "演出回顧",
+      "prologue": "回看序章",
+      "ceremony": "回顧最近分域點亮",
+      "ending": "回顧星盤復明",
+      "replayMeta": "尚未觸發的演出會顯示為未解鎖。",
+      "locked": "尚未揭曉",
+      "lockedHint": "隨分域推進與通關進度逐步展開。",
+      "badgeProgress": "已點亮徽章 {unlocked} / {total}",
+      "prologueReady": "序章可回看。",
+      "prologuePending": "序章尚未讀完。",
+      "domainsSeen": "已觸發分域點亮：{list}",
+      "domainsNone": "無",
+      "endingReady": "終章「星盤復明」可回顧。",
+      "endingLocked": "終章尚未解鎖。"
+    },
+    "privacy": {
+      "title": "隱私保護提示",
+      "p1": "歡迎來到<strong>《失序的天文工坊》</strong>。本作為純離線單機益智遊戲，無需連網，<strong>不收集或上傳任何個人資料</strong>，不要求敏感的裝置權限。",
+      "p2": "為儲存您的通關進度與音效偏好，遊戲僅在您的裝置上儲存上述非個人資料。您可隨時通過「關於與隱私」查看完整說明。",
+      "accept": "同意並進入",
+      "details": "查看隱私說明"
+    },
+    "exit": {
+      "title": "確認離開",
+      "body": "要離開目前介面嗎？",
+      "confirm": "確認",
+      "cancel": "繼續遊玩",
+      "leavePlayTitle": "返回星圖？",
+      "leavePlayBody": "目前對局進度會留在本機關卡存檔中。確認返回星圖選關？",
+      "leaveAppTitle": "離開工坊？",
+      "leaveAppBody": "再按一次或點確認即可離開《失序的天文工坊》。"
+    },
+    "banner": {
+      "privacyRequired": "請先閱讀並同意隱私保護提示",
+      "importedCustom": "已匯入自製挑戰",
+      "copied": "短碼已複製",
+      "copyFail": "複製失敗，請手動選取",
+      "diagCopied": "匿名摘要已複製",
+      "shareReady": "戰績卡已產生",
+      "dailyCleared": "每日星盤通關",
+      "editorNeedHero": "需要至少一名機偶",
+      "editorOk": "驗算完成，可試玩或匯出短碼。",
+      "editorFail": "驗算失敗",
+      "deadlock": "目前已陷入死局，請點選「撤銷」或長按回退，不會自動重設",
+      "win": "燈亮了 — 星歸位",
+      "hintUsed": "本局已使用提示",
+      "noNext": "沒有下一關了",
+      "resetDone": "關卡已重設",
+      "shortcodeInvalid": "短碼無效",
+      "shortcodeEmpty": "請先貼上短碼",
+      "exportOk": "短碼已匯出",
+      "importOk": "短碼已匯入",
+      "ceremonyGate": "分域全通後可在此回顧星座點亮",
+      "endingGate": "主線全通後可回顧終章「星盤復明」",
+      "hiddenPreviewOn": "秘星預覽中 · 通關五域終章可正式點亮",
+      "hiddenPreviewOff": "秘星未啟 · 可預覽挑戰星象",
+      "gamepadConnected": "控制器已連接",
+      "gamepadDisconnected": "控制器已中斷連線",
+      "diagCopyFail": "複製失敗，請手動選擇預覽文字",
+      "diagCopiedStatus": "已複製匿名摘要（未上傳）",
+      "diagCopyFailStatus": "複製失敗，請展開預覽後手動選擇",
+      "diagCollapse": "收起預覽",
+      "leaveReady": "已準備離開——可從系統桌面關閉應用",
+      "noReplay": "尚無最佳通關星軌可回放",
+      "blocked": "受阻：{reason}（不消耗步數）",
+      "rejectFallback": "受阻",
+      "shareOk": "戰績卡已分享",
+      "shareSaved": "戰績卡 PNG 已保存",
+      "shareFail": "匯出失敗：{error}",
+      "editorNoUndo": "沒有可撤回的編輯",
+      "editorNoRedo": "沒有可重做的編輯",
+      "shortcodeInvalidDetail": "短碼無效：{error}",
+      "builtinLoaded": "已載入精選挑戰：{title}",
+      "dailyBoot": "每日星盤 · {date} · {level}",
+      "endingAboutGate": "通關主線四頁星圖後，可在此回顧「星盤復明」",
+      "bootFail": "啟動失敗：{error}",
+      "winStarsHome": "{win} — 星歸位"
+    },
+    "reject": {
+      "none": "無",
+      "illegal_ability": "能力不可用",
+      "out_of_bounds": "越出邊界",
+      "blocked_tile": "不可通行",
+      "water_without_bridge": "無橋不可入水",
+      "push_blocked": "推擠受阻",
+      "pull_blocked": "拉取受阻",
+      "swap_blocked": "換位受阻",
+      "mirror_target_blocked": "立鏡目標受阻",
+      "mirror_no_target": "立鏡無目標",
+      "no_active_hero": "無活動機偶",
+      "invalid_input": "無效輸入",
+      "beam_dash_rejected": "光束衝刺受阻",
+      "contested_pad": "浮萍爭用",
+      "undoable_failure": "可撤銷死局"
+    },
+    "clearMode": {
+      "solo": "獨立通關",
+      "hinted": "提示通關",
+      "uncleared": "未通關",
+      "locked": "未解鎖"
+    },
+    "firstHints": {
+      "north_01": "滑動或方向鍵移動，將機偶送入星盤卡槽",
+      "north_03": "有些星箱不肯被推——站到它前面，用鈴輕輕牽回來。",
+      "north_04": "別繞遠路：和相鄰的星箱眨眼換個位置就好。",
+      "east_01": "點「激活鏡面」或按 E/空白鍵試試鏡面",
+      "south_01": "水面箭標為流向，浮萍會順流漂移",
+      "west_01": "調整稜鏡遮擋，引光束點亮接收器",
+      "hxm_01": "跨越接縫時，兩域規則同時生效"
+    },
+    "save": {
+      "sectionTitle": "離線存檔遷移",
+      "lead": "匯出或匯入本機關卡進度、手記、成就、每日連勝與偏好。全程離線，含版本號與校驗和；校驗失敗時不會改動現有存檔。",
+      "exportJson": "匯出 JSON 檔",
+      "exportCode": "匯出存檔短碼",
+      "importJson": "匯入 JSON 檔",
+      "importCode": "匯入存檔短碼",
+      "reset": "重設全部進度",
+      "resetTitle": "確認重設進度？",
+      "resetBody": "將清除 100 關進度、星級、手記成就、每日連勝與部分偏好。語言設定會保留。此操作無法復原。",
+      "resetConfirm": "確認重設",
+      "resetCancel": "再想想",
+      "codeTitle": "存檔短碼",
+      "codeLeadExport": "複製短碼後可在其他裝置離線匯入。請妥善保管，短碼含你的全部進度。",
+      "codeLeadImport": "貼上匯出的存檔短碼。校驗通過後將覆蓋本機進度。",
+      "applyImport": "校驗並匯入",
+      "exportOk": "存檔已匯出",
+      "importOk": "存檔已匯入",
+      "importFail": "存檔無效或校驗失敗，未改動現有進度",
+      "resetOk": "進度已重設",
+      "copied": "存檔短碼已複製",
+      "fileInputAria": "選擇存檔 JSON 檔"
+    },
+    "motion": {
+      "lowPower": "低耗電模式",
+      "sectionTitle": "動效與無障礙",
+      "reduced": "減弱動效",
+      "reducedDesc": "關閉呼吸起伏、粒子與脈衝動畫。也可跟隨系統「減少動態效果」。"
+    },
+    "palette": {
+      "floor": "地板",
+      "wall": "牆",
+      "water": "星渠",
+      "goal": "星盤",
+      "bridge": "橋",
+      "sunken_bridge": "沉橋",
+      "gate_closed": "關閉閘門",
+      "gate_open": "開啟閘門",
+      "phase_wall": "相位牆",
+      "hero": "機偶",
+      "box": "木箱",
+      "mirror": "水銀鏡",
+      "lily_pad": "浮萍船",
+      "skipping_stone": "漂石",
+      "beam_emitter": "光束源",
+      "erase": "擦除",
+      "seam_v": "豎折痕",
+      "seam_h": "橫折痕",
+      "current": "潮汐流向",
+      "domainNorth": "北·齒輪",
+      "domainEast": "東·水銀",
+      "domainSouth": "南·潮汐",
+      "domainWest": "西·稜鏡",
+      "domainSeam": "折痕"
+    }
+  },
+  "terms": {
+    "hero": "星燈靈",
+    "goal": "歸星座",
+    "goal_alt": "星燈臺",
+    "push": "頂燈前行",
+    "pull": "牽星",
+    "swap": "眨眼換位",
+    "switch_hero": "交燈",
+    "seam": "星頁摺痕",
+    "seam_world": "星圖接縫",
+    "mirror_activate": "喚鏡",
+    "mirror_fixed": "釘鏡",
+    "mirror_push": "走鏡",
+    "clone": "銀影",
+    "lily": "荷舟",
+    "wait": "等潮",
+    "pebble": "踏腳星石",
+    "water": "星渠",
+    "beam": "虹縷",
+    "gate": "虹門",
+    "prism": "折光稜",
+    "crate": "星箱",
+    "win": "燈亮了"
+  },
+  "characters": {
+    "cheng": {
+      "display_name": "阿澄",
+      "epithet": "小觀星學徒",
+      "pronoun": "她"
+    },
+    "suling": {
+      "display_name": "素鈴",
+      "epithet": "牽星星燈靈",
+      "pronoun": "她"
+    },
+    "ni": {
+      "display_name": "霓兒",
+      "epithet": "輕靈星使",
+      "pronoun": "她"
+    },
+    "man": {
+      "display_name": "小滿",
+      "epithet": "同行學徒",
+      "pronoun": "她"
+    },
+    "yinying": {
+      "display_name": "銀影",
+      "epithet": "鏡中影",
+      "pronoun": "那道影"
+    }
+  },
+  "worlds": {
+    "clockwork_north": {
+      "name": "北·齒輪工坊",
+      "enter": "星燈熄了一角。從這間齒輪工坊，把它們請回來。",
+      "clear": "燈火重新咬合。工坊又聽得見自己的心跳。",
+      "clear_alt": "一排星箱歸了位，銅齒輪輕輕點了點頭。"
+    },
+    "mirror_east": {
+      "name": "東·水銀鏡廳",
+      "enter": "兩臂鏡子不轉，只肯對望。影會走，人也走。",
+      "clear": "銀影疊回本人，廳裡只留下一痕月白。",
+      "clear_alt": "對岸的自己走回來，鏡子重新安靜。"
+    },
+    "tidal_south": {
+      "name": "南·潮汐浮萍渠",
+      "enter": "渠水有自己的節拍。踩上荷舟，先聽一聽潮。",
+      "clear": "荷舟輕輕靠岸。這一拍，剛剛好。",
+      "clear_alt": "潮停在該停的地方，星燈臺亮了一圈。"
+    },
+    "prism_west": {
+      "name": "西·稜鏡光室",
+      "enter": "六縷光各有顏色，也各有形狀。把門請開就好。",
+      "clear": "虹門應聲打開，光路自己把路認了回來。",
+      "clear_alt": "顏色與紋樣一併歸位，光室重新通透。"
+    },
+    "fusion": {
+      "name": "星圖接縫",
+      "poetic_title": "終章·星頁接縫",
+      "enter": "星圖在這裡折過。一頁過不去的，翻到背面看看。",
+      "clear": "摺痕撫平了一點。兩頁星圖，重新能對上。",
+      "clear_alt": "兩邊的規矩握了一次手，路就通了。"
+    },
+    "hidden": {
+      "name": "秘星·隱藏星象",
+      "poetic_title": "外篇·秘星圖",
+      "enter": "摺痕之外，還有一頁沒寫進目錄的星象。",
+      "clear": "這一顆秘星也亮了。星圖多了一筆溫柔的旁註。",
+      "clear_alt": "隱藏的星線接上了。阿澄把燈又端穩了一些。",
+      "epilogue": "四頁星圖重新能讀，秘星也歸了位。星盤閣的燈，一夜都沒再滅。"
+    }
+  },
+  "prologue": {
+    "disorder": {
+      "title": "星盤失序",
+      "body": "流星夜過，四頁星圖自己翻亂。北頁齒輪、東頁鏡子、南頁潮水、西頁虹光——燈一盞盞暗下去。"
+    },
+    "apprentice": {
+      "title": "觀星學徒",
+      "body": "小觀星學徒阿澄提著還沒熄的暖銅星燈，帶著素鈴與霓兒，順著星頁摺痕往前走。"
+    },
+    "workshop": {
+      "title": "踏入工坊",
+      "body": "一格一格，把走散的星辰請回原位。燈亮一盞，這張星圖就能再被讀下去。"
+    }
+  },
+  "ceremony": {
+    "north": {
+      "title": "北域星座點亮",
+      "subtitle": "齒輪工坊",
+      "line": "燈火重新咬合。工坊又聽得見自己的心跳。"
+    },
+    "east": {
+      "title": "東域星座點亮",
+      "subtitle": "水銀鏡廳",
+      "line": "銀影疊回本人，廳裡只留下一痕月白。"
+    },
+    "south": {
+      "title": "南域星座點亮",
+      "subtitle": "潮汐浮萍渠",
+      "line": "荷舟輕輕靠岸。這一拍，剛剛好。"
+    },
+    "west": {
+      "title": "西域星座點亮",
+      "subtitle": "稜鏡光室",
+      "line": "虹門應聲打開，光路自己把路認了回來。"
+    },
+    "seam": {
+      "title": "星圖接縫點亮",
+      "subtitle": "終章·星頁接縫",
+      "line": "摺痕撫平了一點。兩頁星圖，重新能對上。"
+    },
+    "hidden": {
+      "title": "秘星點亮",
+      "subtitle": "隱藏星象",
+      "line": "四頁星圖重新能讀，秘星也歸了位。"
+    }
+  },
+  "ending": {
+    "title": "星盤復明",
+    "lead": "四頁星圖重新攤開。星盤閣的燈，一夜都沒再滅。",
+    "body": "阿澄放下暖銅星燈，素鈴的鈴收回銀線，霓兒的星紗也安靜下來。失序的天文工坊，又聽見自己的心跳。"
+  },
+  "lore": {
+    "cheng": {
+      "title": "阿澄 · 小觀星學徒",
+      "body": "話少，不著急。習慣先把路推平，再一步一步把星箱請回歸星座。"
+    },
+    "suling": {
+      "title": "素鈴 · 牽星星燈靈",
+      "body": "細心念舊。身後的東西她總要牽回身邊，前方受阻時便停住，不肯硬擠。"
+    },
+    "ni": {
+      "title": "霓兒 · 輕靈星使",
+      "body": "古靈精怪，愛走捷徑。繞遠的路她看一眼就不走，眨眼便與鄰座對調。"
+    },
+    "man": {
+      "title": "小滿 · 同行學徒",
+      "body": "短兜帽與更小的銅燈。稍怯，站上歸星座前會先看阿澄一眼。"
+    },
+    "yinying": {
+      "title": "銀影 · 鏡中影",
+      "body": "對岸的另一個自己。重疊時化作一縷銀光回家，不是可切換的第四位夥伴。"
+    },
+    "lamp": {
+      "title": "暖銅星燈",
+      "body": "阿澄身前那盞不易熄的燈。燈亮一盞，星圖就能再讀下去。"
+    },
+    "bell": {
+      "title": "牽星鈴",
+      "body": "素鈴腰間的銀色小鈴。牽星時，鈴與星箱之間拉出一根極細銀線。"
+    },
+    "north_world": {
+      "title": "北·齒輪工坊",
+      "body": "午前工坊，溫暖、穩、有手作痕跡。銅齒輪輕輕點頭，星燈重新咬合。"
+    },
+    "east_world": {
+      "title": "東·水銀鏡廳",
+      "body": "兩臂鏡子不轉，只肯對望。影會走，人也走。"
+    },
+    "south_world": {
+      "title": "南·潮汐浮萍渠",
+      "body": "渠水有自己的節拍。踩上荷舟，先聽一聽潮。"
+    },
+    "west_world": {
+      "title": "西·稜鏡光室",
+      "body": "六縷光各有顏色，也各有形狀。把門請開就好。"
+    },
+    "seam_world": {
+      "title": "星圖接縫",
+      "body": "星圖在這裡折過。一頁過不去的，翻到背面看看。"
+    },
+    "hidden_world": {
+      "title": "秘星·隱藏星象",
+      "body": "摺痕之外，還有一頁沒寫進目錄的星象。"
+    },
+    "astrolabe": {
+      "title": "復明的星盤",
+      "body": "四頁星圖重新攤開。星盤閣的燈，一夜都沒再滅。"
+    }
+  },
+  "achievements": {
+    "first_light": {
+      "title": "第一盞燈",
+      "desc": "獨立或提示通關任意一關",
+      "glyph": "✦"
+    },
+    "solo_clear": {
+      "title": "燈不求人",
+      "desc": "任意一關獨立通關（未用提示）",
+      "glyph": "◎"
+    },
+    "perfect_steps": {
+      "title": "最優星軌",
+      "desc": "任意一關達成全 3 星最優步",
+      "glyph": "★"
+    },
+    "no_hint_ten": {
+      "title": "十盞獨行",
+      "desc": "累計 10 關獨立通關",
+      "glyph": "十"
+    },
+    "domain_north": {
+      "title": "北域全通",
+      "desc": "點亮北·齒輪工坊全部關卡",
+      "glyph": "北"
+    },
+    "domain_east": {
+      "title": "東域全通",
+      "desc": "點亮東·水銀鏡廳全部關卡",
+      "glyph": "东"
+    },
+    "domain_south": {
+      "title": "南域全通",
+      "desc": "點亮南·潮汐浮萍渠全部關卡",
+      "glyph": "南"
+    },
+    "domain_west": {
+      "title": "西域全通",
+      "desc": "點亮西·稜鏡光室全部關卡",
+      "glyph": "西"
+    },
+    "domain_seam": {
+      "title": "接縫全通",
+      "desc": "點亮星圖接縫全部關卡",
+      "glyph": "缝"
+    },
+    "mainline_clear": {
+      "title": "星盤復明",
+      "desc": "完成全部 80 道主線關卡",
+      "glyph": "盘"
+    },
+    "hidden_unlock": {
+      "title": "秘星啟封",
+      "desc": "通關五扇門後解鎖秘星（或預覽）",
+      "glyph": "秘"
+    },
+    "domain_hidden": {
+      "title": "秘星全通",
+      "desc": "點亮全部 20 道秘星關卡",
+      "glyph": "隐"
+    },
+    "all_clear": {
+      "title": "滿圖星輝",
+      "desc": "通關全部 100 關",
+      "glyph": "辉"
+    },
+    "prologue_reader": {
+      "title": "翻開序章",
+      "desc": "讀完或回看過繪本序章",
+      "glyph": "页"
+    }
+  },
+  "builtin": {
+    "builtin_north_01": {
+      "title": "北域入門·星燈初亮",
+      "domainLabel": "北·齒輪工坊"
+    },
+    "builtin_east_01": {
+      "title": "東域入門·水銀立鏡",
+      "domainLabel": "東·水銀鏡廳"
+    },
+    "builtin_south_01": {
+      "title": "南域入門·潮汐初漾",
+      "domainLabel": "南·潮汐浮萍渠"
+    },
+    "builtin_west_01": {
+      "title": "西域入門·稜鏡晨光",
+      "domainLabel": "西·稜鏡光室"
+    },
+    "builtin_north_03": {
+      "title": "北域進階·雙推工坊",
+      "domainLabel": "北·齒輪工坊"
+    },
+    "builtin_east_03": {
+      "title": "東域進階·活鏡迴旋",
+      "domainLabel": "東·水銀鏡廳"
+    },
+    "builtin_south_02": {
+      "title": "南域進階·浮萍航道",
+      "domainLabel": "南·潮汐浮萍渠"
+    },
+    "builtin_west_02": {
+      "title": "西域進階·雙色光程",
+      "domainLabel": "西·稜鏡光室"
+    },
+    "builtin_hxm_01": {
+      "title": "摺痕初遇·雙頁對齊",
+      "domainLabel": "星圖接縫"
+    },
+    "builtin_fusion_m2_01": {
+      "title": "合流試煉·星頁疊合",
+      "domainLabel": "星圖接縫"
+    }
+  },
+  "hints": {
+    "tierMechanism": "機制啟發",
+    "tierStage": "階段思路",
+    "tierStep": "單步指引",
+    "nextStep": "下一步：{step}",
+    "moreBeats": "已展開第 {n} 個後續節拍",
+    "observe": "觀察棋盤上的機關與同伴能力，找一條安靜的路。",
+    "dirs": {
+      "N": "往北走一步",
+      "S": "往南走一步",
+      "E": "往東走一步",
+      "W": "往西走一步",
+      "Wait": "等潮一拍",
+      "ActivateMirror": "喚一次鏡",
+      "SwapActiveHero": "把燈交給另一位同伴"
+    },
+    "mech": {
+      "move": "先把腳踩穩，再一步步挪到該去的格子。",
+      "push_single": "頂住眼前的星箱，慢慢請它往前挪。",
+      "push_multi": "排成一列的星箱，可以一口氣一起請走。",
+      "can_pull": "有些星箱不肯被推——站到它前面，用鈴輕輕牽回來。",
+      "can_swap": "別繞遠路：和相鄰的星箱眨眼換個位置就好。",
+      "swap_active_hero": "燈可以交給同伴：換一位星燈靈來走這段。",
+      "mirror_swap_self": "站在鏡臂上喚鏡，人會到對岸對稱的落點。",
+      "mirror_swap_object": "喚鏡時，對面臂上的星箱會與你對調。",
+      "mirror_pushable": "這面鏡子能推。先把它挪到合適的地方，再喚。",
+      "mirror_dual_clone": "站在兩面相對的鏡子中間，會多出一個銀影。",
+      "lily_pad_drift": "荷舟會順著潮拍漂一格——踩上去，或等潮靠岸。",
+      "contested_pad": "兩片荷葉爭同一格時，這一拍誰也漂不動。",
+      "seam_cross": "星頁摺痕會改方向：過摺痕時，路會轉一個彎。",
+      "beam_orange": "走進橙菱形的光裡，可以越過沒有橋的水面。",
+      "beam_purple": "踏進紫星的光，整條路會一下子送到頭。",
+      "beam_yellow": "黃太陽的光打到門上，虹門就會開。",
+      "beam_red": "紅三角的光能撥動機關門。",
+      "beam_green": "綠葉光會讓相位牆暫時讓路。",
+      "beam_cyan": "青波光能隔空輕輕推一下。",
+      "generic": "觀察棋盤上的機關與同伴能力，找一條安靜的路。"
+    }
+  },
+  "editorLabels": {
+    "floor": "地板",
+    "wall": "牆",
+    "water": "星渠",
+    "goal": "星盤",
+    "bridge": "橋",
+    "hero": "機偶",
+    "box": "木箱",
+    "mirror": "水銀鏡",
+    "lily": "浮萍船",
+    "stone": "漂石",
+    "emitter": "光束源",
+    "seamV": "豎摺痕",
+    "seamH": "橫折痕",
+    "seamNone": "摺痕：無",
+    "domainNorth": "北·齒輪",
+    "domainEast": "東·水銀",
+    "domainSouth": "南·潮汐",
+    "domainWest": "西·稜鏡",
+    "domainSeam": "摺痕"
+  },
+  "diag": {
+    "header": "失序的天文工坊 · 匿名卡關/步數摘要",
+    "footer": "本摘要不含裝置識別碼、網路位址、姓名、帳號、瀏覽憑證或定位資訊。",
+    "compliance": "（完全匿名 · 僅在你主動點選複製時產生 · 不自動上傳）",
+    "levelLine": "{id}: {status} · 模式={mode} · 最優步={best} · 星={stars} · 提示峰值={hints}",
+    "domainLine": "分域 {domain}: {cleared}/{total}（獨立 {solo} · 提示 {hinted}）"
+  }
+}

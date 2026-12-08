@@ -1,0 +1,1132 @@
+{
+  "project": "SINKING-STAR-001",
+  "title": "失序的天文工坊",
+  "schema_version": 1,
+  "assets": [
+    {
+      "filename": "audio/bgm_cover.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py; PR-D master tools/master_bgm_prd.py (-16 LUFS)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-03",
+      "notes": "封面暖心八音盒+柔垫循环 BGM（F 大调，约 72BPM）。 PR-D 母带：集成响度 -15.986 LUFS（目标 -16±0.5），True Peak -14.641 dBTP，无缝循环接缝 PASS。 OGG Vorbis q4 mono 44100Hz。tools/master_bgm_prd.py + tools/gen_m2_audio.py。"
+    },
+    {
+      "filename": "audio/bgm_east.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py; PR-D master tools/master_bgm_prd.py (-16 LUFS)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-03",
+      "notes": "东·水银镜厅：清澈竖琴琶音+钟琴闪光循环。 PR-D 母带：集成响度 -15.982 LUFS（目标 -16±0.5），True Peak -15.707 dBTP，无缝循环接缝 PASS。 OGG Vorbis q4 mono 44100Hz。tools/master_bgm_prd.py + tools/gen_m2_audio.py。"
+    },
+    {
+      "filename": "audio/bgm_north.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py; PR-D master tools/master_bgm_prd.py (-16 LUFS)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-03",
+      "notes": "北·齿轮工坊：温暖午前钢琴+轻柔工坊节拍循环。 PR-D 母带：集成响度 -15.985 LUFS（目标 -16±0.5），True Peak -16.796 dBTP，无缝循环接缝 PASS。 OGG Vorbis q4 mono 44100Hz。tools/master_bgm_prd.py + tools/gen_m2_audio.py。"
+    },
+    {
+      "filename": "audio/bgm_seam.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py; PR-D master tools/master_bgm_prd.py (-16 LUFS)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-03",
+      "notes": "星图接缝终章：鎏金五度竖琴+柔垫循环。 PR-D 母带：集成响度 -16.001 LUFS（目标 -16±0.5），True Peak -16.027 dBTP，无缝循环接缝 PASS。 OGG Vorbis q4 mono 44100Hz。tools/master_bgm_prd.py + tools/gen_m2_audio.py。"
+    },
+    {
+      "filename": "audio/bgm_south.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py; PR-D master tools/master_bgm_prd.py (-16 LUFS)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-03",
+      "notes": "南·潮汐浮萍渠：长笛潮汐+水纹柔垫循环。 PR-D 母带：集成响度 -15.991 LUFS（目标 -16±0.5），True Peak -17.626 dBTP，无缝循环接缝 PASS。 OGG Vorbis q4 mono 44100Hz。tools/master_bgm_prd.py + tools/gen_m2_audio.py。"
+    },
+    {
+      "filename": "audio/bgm_starchart.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py; PR-D master tools/master_bgm_prd.py (-16 LUFS)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-03",
+      "notes": "星座星图：羊皮纸庄重柔垫+八音盒循环。 PR-D 母带：集成响度 -16.001 LUFS（目标 -16±0.5），True Peak -17.176 dBTP，无缝循环接缝 PASS。 OGG Vorbis q4 mono 44100Hz。tools/master_bgm_prd.py + tools/gen_m2_audio.py。"
+    },
+    {
+      "filename": "audio/bgm_west.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py; PR-D master tools/master_bgm_prd.py (-16 LUFS)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-03",
+      "notes": "西·棱镜光室：晚祷柔垫+钟琴循环。 PR-D 母带：集成响度 -16.011 LUFS（目标 -16±0.5），True Peak -17.403 dBTP，无缝循环接缝 PASS。 OGG Vorbis q4 mono 44100Hz。tools/master_bgm_prd.py + tools/gen_m2_audio.py。"
+    },
+    {
+      "filename": "audio/sfx_clone_spawn.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "约 0.50s。银影分身：柔和三和弦渐入 + 银铃微颤。 OGG Vorbis (libvorbis q4)。"
+    },
+    {
+      "filename": "audio/sfx_constellation_harmony.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy) + ffmpeg libvorbis; tools/gen_prd_harmony.py",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-03",
+      "notes": "约 2.4s。归星座点亮和声叠层：庄重五度柔垫+八音盒鎏金上行。峰值约 -1.40 dBFS。OGG Vorbis (libvorbis q4)。"
+    },
+    {
+      "filename": "audio/sfx_goal_lock.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "约 0.48s。卡槽归位：星象仪卡扣 + 纯五度铜铃。 OGG Vorbis (libvorbis q4)。"
+    },
+    {
+      "filename": "audio/sfx_hint_chime.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "约 0.55s。提示揭晓：三音星灯钟琴。 OGG Vorbis (libvorbis q4)。"
+    },
+    {
+      "filename": "audio/sfx_invalid_red.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "约 0.28s。非法提示：克制黄铜双顿音（下行）。 OGG Vorbis (libvorbis q4)。"
+    },
+    {
+      "filename": "audio/sfx_level_win.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "约 2.1s。通关：八音盒/竖琴上行大九和弦琶音。 OGG Vorbis (libvorbis q4)。"
+    },
+    {
+      "filename": "audio/sfx_magnet_pull.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "约 0.38s。牵星共鸣：柔和磁力扫频 + 金属吸附扣合。 OGG Vorbis (libvorbis q4)。"
+    },
+    {
+      "filename": "audio/sfx_mirror_reflect.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "约 0.36s。镜面折射微光：钟琴/水晶泛音闪烁。 OGG Vorbis (libvorbis q4)。"
+    },
+    {
+      "filename": "audio/sfx_push.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "约 0.30s。推箱：低通石箱滑移 + 木石止停轻顿。 OGG Vorbis (libvorbis q4)。"
+    },
+    {
+      "filename": "audio/sfx_reset_parchment.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "约 0.35s。重置：羊皮纸翻页轻响。 OGG Vorbis (libvorbis q4)。"
+    },
+    {
+      "filename": "audio/sfx_step.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "约 0.12s。移动脚步：温润石砖轻踏 + 黄铜微咔哒（运行时附音高微变）。 OGG Vorbis (libvorbis q4)。"
+    },
+    {
+      "filename": "audio/sfx_swap.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "约 0.40s。换位/星纱：空灵双音上扬 + 晶莹泛音。 OGG Vorbis (libvorbis q4)。"
+    },
+    {
+      "filename": "audio/sfx_ui_hover.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "约 0.08s。按钮悬停：极轻高频叮。 OGG Vorbis (libvorbis q4)。"
+    },
+    {
+      "filename": "audio/sfx_ui_tap.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "约 0.10s。按钮点按：暖木轻叩。 OGG Vorbis (libvorbis q4)。"
+    },
+    {
+      "filename": "audio/sfx_undo.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "约 0.22s。撤销：羊皮轻响 + 回拨短铃。 OGG Vorbis (libvorbis q4)。"
+    },
+    {
+      "filename": "audio/sfx_water_ripple.ogg",
+      "category": "audio",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural synthesis (numpy/scipy) + ffmpeg libvorbis; tools/gen_m2_audio.py",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "约 0.42s。荷舟水纹：柔和涟漪 + 水滴气泡。 OGG Vorbis (libvorbis q4)。"
+    },
+    {
+      "filename": "m6-storybook/bg_play_east.webp",
+      "category": "tiles",
+      "source_type": "AIGC",
+      "source_url_or_tool": "cursor.studio/GenerateImage (+ PIL color grading for variants); cwebp -q 90 -m 6 -metadata none",
+      "license": "AIGC-Commercial",
+      "created_date": "2026-12-02",
+      "notes": "东域（水银镜界）实玩背景变体：在 bg_play_storybook 真彩母版上以 Python/PIL 做亮度保持的柔和银蓝青晨雾调色，云层纹理保留，整体仍明亮通透。核验：1920×1080 RGB PNG，mean L≈216.0，dark<40 像素 0.00%，1181694 bytes。进包：cwebp -q 90 -m 6 -metadata none，VP8 WebP 64700 bytes。"
+    },
+    {
+      "filename": "m6-storybook/bg_play_south.webp",
+      "category": "tiles",
+      "source_type": "AIGC",
+      "source_url_or_tool": "cursor.studio/GenerateImage (+ PIL color grading for variants); cwebp -q 90 -m 6 -metadata none",
+      "license": "AIGC-Commercial",
+      "created_date": "2026-12-02",
+      "notes": "南域（星渠浮莲）实玩背景变体：在 bg_play_storybook 真彩母版上以 Python/PIL 做亮度保持的柔和晴翠薄荷青天调色，云层纹理保留，整体仍明亮通透。核验：1920×1080 RGB PNG，mean L≈215.3，dark<40 像素 0.00%，1191042 bytes。进包：cwebp -q 90 -m 6 -metadata none，VP8 WebP 65572 bytes。"
+    },
+    {
+      "filename": "m6-storybook/bg_play_storybook.webp",
+      "category": "tiles",
+      "source_type": "AIGC",
+      "source_url_or_tool": "cursor.studio/GenerateImage (+ PIL color grading for variants); cwebp -q 90 -m 6 -metadata none",
+      "license": "AIGC-Commercial",
+      "created_date": "2026-12-02",
+      "notes": "M6 实玩整屏手绘水彩通用大背景（无字）：柔和低对比度蔚蓝与暖金云海天空，仅在最外围远景隐约点缀朦胧浮空塔尖、星轨云雾与飞鸟/星尘。中央约 70% 为舒展、低对比度的暖光云天底色，供石板棋盘悬浮，绝不抢棋盘戏，彻底告别死黑空背景。核验：1920×1080 RGB PNG，mean L≈218.3，min L=159，dark<40 像素 0.00%，1242690 bytes。进包：cwebp -q 90 -m 6 -metadata none，VP8 WebP 70588 bytes。"
+    },
+    {
+      "filename": "m6-storybook/bg_play_west.webp",
+      "category": "tiles",
+      "source_type": "AIGC",
+      "source_url_or_tool": "cursor.studio/GenerateImage (+ PIL color grading for variants); cwebp -q 90 -m 6 -metadata none",
+      "license": "AIGC-Commercial",
+      "created_date": "2026-12-02",
+      "notes": "西域（棱镜光界）实玩背景变体：在 bg_play_storybook 真彩母版上以 Python/PIL 做亮度保持的暮紫（上）+ 琥珀晚霞（下）纵向柔和渐变调色，克制不偏糖果粉，云层纹理保留，整体仍明亮通透。核验：1920×1080 RGB PNG，mean L≈218.1，dark<40 像素 0.00%，1180375 bytes。进包：cwebp -q 90 -m 6 -metadata none，VP8 WebP 67554 bytes。"
+    },
+    {
+      "filename": "m6-storybook/bg_starchart_parchment.webp",
+      "category": "tiles",
+      "source_type": "AIGC",
+      "source_url_or_tool": "cursor.studio/GenerateImage (+ PIL color grading for variants); cwebp -q 90 -m 6 -metadata none",
+      "license": "AIGC-Commercial",
+      "created_date": "2026-12-02",
+      "notes": "M6 手绘绘本风星座星图羊皮纸卷轴底图（无字）：温润奶油羊皮纸肌理，四边淡雅星蓝与暖金水彩晕染，四角黄铜罗盘与藤蔓/星象边饰环绕；画面中央大面积平整浅米色羊皮纸留空，供前端渲染星座星点与连线，彻底替代黑底弹窗。零可读或乱码文字/数字（罗盘无 N/S/E/W 字母）。核验：1920×1080 RGB PNG，mean L≈223.0，中央 mid L≈235.9，dark<40 像素 0.00%，2718332 bytes。进包：cwebp -q 90 -m 6 -metadata none，VP8 WebP 319442 bytes。"
+    },
+    {
+      "filename": "m6-storybook/cover_storybook.webp",
+      "category": "store",
+      "source_type": "AIGC",
+      "source_url_or_tool": "cursor.studio/GenerateImage (+ PIL color grading for variants); cwebp -q 90 -m 6 -metadata none",
+      "license": "AIGC-Commercial",
+      "created_date": "2026-12-02",
+      "notes": "M6 封面全屏手绘绘本主视觉（无字）：暮光暖金、蜜桃粉霞与蔚蓝晴空云海之上的浮空天文工坊塔楼，暖黄灯火自拱窗透出，黄铜浑天仪星环与浮空青石拱桥点缀，画风对标纪念碑谷×GRIS×吉卜力绘本。画面中上部晴空与中下部云海留有干净呼吸空间，供前端叠放标题与主按钮；构图居中，16:9 全图与 9:16 居中裁切均完整。零文字/字母/水印/UI 框，零死黑底。核验：1920×1080 RGB PNG，mean L≈201.1，dark<40 像素 0.00%，2540577 bytes。进包：cwebp -q 90 -m 6 -metadata none，VP8 WebP 276276 bytes。"
+    },
+    {
+      "filename": "m6-storybook/ui_btn_circle_brass.png",
+      "category": "ui",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "圆形手绘雕花铜徽章按钮底 160×160，刻度双环与奶油羊皮纸圆心，承托 HUD 图标。"
+    },
+    {
+      "filename": "m6-storybook/ui_btn_primary.png",
+      "category": "ui",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "暖金羊皮纸手绘主按钮底框 512×144，雕花黄铜双层细边与左右星花铜钉，无文字。"
+    },
+    {
+      "filename": "m6-storybook/ui_btn_secondary.png",
+      "category": "ui",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "柔和暖灰米羊皮纸次级按钮底框 448×128，古铜细框，无文字。"
+    },
+    {
+      "filename": "m6-storybook/ui_panel_parchment.png",
+      "category": "ui",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "手绘羊皮纸卷轴信息面板 800×520，双层墨金框与四角星盘角花，无文字。"
+    },
+    {
+      "filename": "m7-unified/beams/beam_blue_wave.png",
+      "category": "sprites",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "浅底双编码光束 256×256 横向可平铺。晴空钴蓝 #2A7FD4 + 亮白双正弦波纹。"
+    },
+    {
+      "filename": "m7-unified/beams/beam_green_leaf.png",
+      "category": "sprites",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "浅底双编码光束 256×256 横向可平铺。翠玉绿 #2E9B63 + 亮白叶片（一叶尖带短柄，尖朝右）。"
+    },
+    {
+      "filename": "m7-unified/beams/beam_orange_diamond.png",
+      "category": "sprites",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "浅底双编码光束 256×256 横向可平铺。琥珀橙 #E67E22 + 亮白竖立菱形，深柔墨外描边，灰度可辨。"
+    },
+    {
+      "filename": "m7-unified/beams/beam_purple_star.png",
+      "category": "sprites",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "浅底双编码光束 256×256 横向可平铺。暮霞紫 #8545B8 + 亮白六芒星。"
+    },
+    {
+      "filename": "m7-unified/beams/beam_red_triangle.png",
+      "category": "sprites",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "浅底双编码光束 256×256 横向可平铺。朱红 #D9423A + 亮白等边三角（尖朝传播方向/右），深柔墨外描边，适配浅暖米石板。"
+    },
+    {
+      "filename": "m7-unified/beams/beam_yellow_sun.png",
+      "category": "sprites",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "浅底双编码光束 256×256 横向可平铺。鎏金黄 #E5A91A + 亮白日轮短粗芒；深柔墨外缘与暖琥珀芯保证浅米底高对比。"
+    },
+    {
+      "filename": "m7-unified/beams/gate_blue_wave.png",
+      "category": "sprites",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "浅底双编码光门 256×256，青釉石/鎏金黄铜拱门+蓝波浪半透明光幕与居中粗描边符纹。晴空钴蓝 #2A7FD4 + 亮白双正弦波纹。"
+    },
+    {
+      "filename": "m7-unified/beams/gate_green_leaf.png",
+      "category": "sprites",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "浅底双编码光门 256×256，青釉石/鎏金黄铜拱门+绿叶半透明光幕与居中粗描边符纹。翠玉绿 #2E9B63 + 亮白叶片（一叶尖带短柄，尖朝右）。"
+    },
+    {
+      "filename": "m7-unified/beams/gate_orange_diamond.png",
+      "category": "sprites",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "浅底双编码光门 256×256，青釉石/鎏金黄铜拱门+橙菱形半透明光幕与居中粗描边符纹。琥珀橙 #E67E22 + 亮白竖立菱形，深柔墨外描边，灰度可辨。"
+    },
+    {
+      "filename": "m7-unified/beams/gate_purple_star.png",
+      "category": "sprites",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "浅底双编码光门 256×256，青釉石/鎏金黄铜拱门+紫星芒半透明光幕与居中粗描边符纹。暮霞紫 #8545B8 + 亮白六芒星。"
+    },
+    {
+      "filename": "m7-unified/beams/gate_red_triangle.png",
+      "category": "sprites",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "浅底双编码光门 256×256，青釉石/鎏金黄铜拱门+红三角半透明光幕与居中粗描边符纹。朱红 #D9423A + 亮白等边三角（尖朝传播方向/右），深柔墨外描边，适配浅暖米石板。"
+    },
+    {
+      "filename": "m7-unified/beams/gate_yellow_sun.png",
+      "category": "sprites",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "浅底双编码光门 256×256，青釉石/鎏金黄铜拱门+黄太阳半透明光幕与居中粗描边符纹。鎏金黄 #E5A91A + 亮白日轮短粗芒；深柔墨外缘与暖琥珀芯保证浅米底高对比。"
+    },
+    {
+      "filename": "m7-unified/characters/char_cheng.png",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "cursor.studio/GenerateImage + Python alpha matting",
+      "license": "AIGC-Commercial",
+      "created_date": "2026-12-02",
+      "notes": "阿澄（小观星学徒）南向缺省精灵 256×256 RGBA。墨靛梯形兜帽 #3E4A63 + 身前暖铜星灯 #C58C2B/#D4A143，灯芯 #FFB84D，柔墨描边 #4A3828。GenerateImage 绘本原画，flood-fill + 白边去污抠图，脚底锚点约 y=228，带极柔暖棕接触阴影。经 48×48 与灰度验收：剪影以宽兜帽+提灯识别。"
+    },
+    {
+      "filename": "m7-unified/characters/char_man.png",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "cursor.studio/GenerateImage + Python alpha matting",
+      "license": "AIGC-Commercial",
+      "created_date": "2026-12-02",
+      "notes": "小满（同行学徒，仅同能力双人关）南向缺省精灵 256×256 RGBA。文件名 char_man（非 char_xiaoman）。暖褐短斗篷 #6B5340 + 更短兜帽 + 更小暖铜星灯，略害羞低头姿态。48×48 靠斗篷色与短下摆与阿澄区分。"
+    },
+    {
+      "filename": "m7-unified/characters/char_ni.png",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "cursor.studio/GenerateImage + Python alpha matting",
+      "license": "AIGC-Commercial",
+      "created_date": "2026-12-02",
+      "notes": "霓儿（轻灵星使）南向缺省精灵 256×256 RGBA。文件名 char_ni（非 char_nier）。紫藤 #6E5B8A 斜飞紫三角纱尾 + 耳侧星钉，空手无提灯/铃，身周淡金星屑。48×48 先见紫三角纱与细长立影。"
+    },
+    {
+      "filename": "m7-unified/characters/char_suling.png",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "cursor.studio/GenerateImage + Python alpha matting",
+      "license": "AIGC-Commercial",
+      "created_date": "2026-12-02",
+      "notes": "素铃（牵星星灯灵）南向缺省精灵 256×256 RGBA。月白短发、左侧月牙磁石发夹、月银 #C9D4DE + 湖青 #5CA7CC 短袍，双手持银色牵星铃（绝无磁叉/双钳/提灯）。白发与白靴已保护，未被误抠。48×48 先见月牙与浅色剪影。"
+    },
+    {
+      "filename": "m7-unified/characters/fx_yinying.png",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "cursor.studio/GenerateImage + Python alpha matting",
+      "license": "AIGC-Commercial",
+      "created_date": "2026-12-02",
+      "notes": "银影（镜中影）通用虚影模板，南向 256×256 RGBA。文件名 fx_yinying（非 char_silver_shadow）。以阿澄已抠剪影二次合成为半透明月白水银材质（约 45–54% 填充 + 柔银蓝 #5A7280 暗边兜底），灯火改为苍银微光而非实心铜金；脚下含水银涟漪与星尘拖尾。在暖米石板、灰度与 50% 亮度下仍可辨。非可切换第四同伴。"
+    },
+    {
+      "filename": "m7-unified/mechanisms/mech_crate.png",
+      "category": "sprites",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "手绘雕花星箱 256×256，暖胡桃木+青釉镶板+鎏金铜角铆钉，顶面浅金星象十字浮雕，2.5D 厚度（顶面约 70%/前立面约 30%）。DESIGN.md 别名 crate_starbox.png。"
+    },
+    {
+      "filename": "m7-unified/mechanisms/mech_lotus.png",
+      "category": "sprites",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "水彩荷舟浮莲，翡翠青绿荷叶+中心暖白金蕊星莲，边缘水彩溶到透明，直径约占格 70–80%，可载人。DESIGN.md 别名 lotus.png。"
+    },
+    {
+      "filename": "m7-unified/mechanisms/mech_mirror_fixed.png",
+      "category": "sprites",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "固定 90° L 型双臂水银立镜，开口朝东北（NE）。厚重青釉石座+暗古铜铆钉与锁扣。柔墨描边。DESIGN.md 别名 mirror_fixed_ne.png。"
+    },
+    {
+      "filename": "m7-unified/mechanisms/mech_mirror_pushable.png",
+      "category": "sprites",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "可推 90° L 型双臂水银立镜（同开口朝向，反射方向不误导）。底座为暖木滑橇+鎏金黄铜滚轮/滑轨与右侧推柄，与固定镜一眼可分。DESIGN.md 别名 mirror_pushable_ne.png。"
+    },
+    {
+      "filename": "m7-unified/mechanisms/mech_pebble.png",
+      "category": "sprites",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "手绘青灰河卵石踏脚石，顶面暖金小星座点线，体积小而稳，非宝石按钮。DESIGN.md 别名 pebble.png。"
+    },
+    {
+      "filename": "m7-unified/mechanisms/mech_prism_emitter.png",
+      "category": "sprites",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "水晶棱镜发射台：鎏金黄铜星盘底座+多面折射水晶+朝东聚焦透镜与底座缺口，发射方向可读。DESIGN.md 别名 prism_emitter.png。"
+    },
+    {
+      "filename": "m7-unified/mechanisms/mech_prism_receiver.png",
+      "category": "sprites",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "水晶棱镜接收台：雕花黄铜莲瓣座+星切透明水晶花萼，中央内凹收光孔径（未接收低亮）。DESIGN.md 别名 prism_receiver.png。"
+    },
+    {
+      "filename": "m7-unified/portraits/portrait_cheng.png",
+      "category": "ui",
+      "source_type": "AIGC",
+      "source_url_or_tool": "cursor.studio/GenerateImage + Python alpha matting",
+      "license": "AIGC-Commercial",
+      "created_date": "2026-12-02",
+      "notes": "阿澄半身绘本圆形徽章头像 256×256 RGBA 透明底。自高清原画裁切头肩，置入羊皮纸底 + 与 m6-storybook/ui_btn_circle_brass.png 同源雕花黄铜圆环。"
+    },
+    {
+      "filename": "m7-unified/portraits/portrait_man.png",
+      "category": "ui",
+      "source_type": "AIGC",
+      "source_url_or_tool": "cursor.studio/GenerateImage + Python alpha matting",
+      "license": "AIGC-Commercial",
+      "created_date": "2026-12-02",
+      "notes": "小满半身绘本圆形徽章头像 256×256 RGBA。文件名 portrait_man。暖褐短兜帽与害羞侧目，仅小满出场关进入切换栏。羊皮纸底 + 同源雕花黄铜环。"
+    },
+    {
+      "filename": "m7-unified/portraits/portrait_ni.png",
+      "category": "ui",
+      "source_type": "AIGC",
+      "source_url_or_tool": "cursor.studio/GenerateImage + Python alpha matting",
+      "license": "AIGC-Commercial",
+      "created_date": "2026-12-02",
+      "notes": "霓儿半身绘本圆形徽章头像 256×256 RGBA。文件名 portrait_ni。耳侧星钉与紫藤纱肩可见，羊皮纸底 + 同源雕花黄铜环。"
+    },
+    {
+      "filename": "m7-unified/portraits/portrait_suling.png",
+      "category": "ui",
+      "source_type": "AIGC",
+      "source_url_or_tool": "cursor.studio/GenerateImage + Python alpha matting",
+      "license": "AIGC-Commercial",
+      "created_date": "2026-12-02",
+      "notes": "素铃半身绘本圆形徽章头像 256×256 RGBA。月白短发与左侧月牙发夹完整入画，羊皮纸底 + 同源雕花黄铜环。"
+    },
+    {
+      "filename": "m7-unified/portraits/portrait_yinying.png",
+      "category": "ui",
+      "source_type": "AIGC",
+      "source_url_or_tool": "cursor.studio/GenerateImage + Python alpha matting",
+      "license": "AIGC-Commercial",
+      "created_date": "2026-12-02",
+      "notes": "银影教程说明用半身徽章头像 256×256 RGBA。文件名 portrait_yinying。由阿澄头像裁切二次合成为月白水银虚影（保留五官与兜帽可读性），不进切换栏。羊皮纸底 + 同源雕花黄铜环。"
+    },
+    {
+      "filename": "m7-unified/tiles/current_e.png",
+      "category": "tiles",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python painterly 2.5D rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "蔚蓝水彩星渠东向水流 256×256，白色/浅金人字波纹与柔墨三角箭头双编码指东。"
+    },
+    {
+      "filename": "m7-unified/tiles/current_n.png",
+      "category": "tiles",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python painterly 2.5D rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "蔚蓝水彩星渠北向水流 256×256，白色/浅金人字波纹与柔墨三角箭头双编码指北。"
+    },
+    {
+      "filename": "m7-unified/tiles/current_s.png",
+      "category": "tiles",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python painterly 2.5D rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "蔚蓝水彩星渠南向水流 256×256，白色/浅金人字波纹与柔墨三角箭头双编码指南。"
+    },
+    {
+      "filename": "m7-unified/tiles/current_w.png",
+      "category": "tiles",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python painterly 2.5D rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "蔚蓝水彩星渠西向水流 256×256，白色/浅金人字波纹与柔墨三角箭头双编码指西。"
+    },
+    {
+      "filename": "m7-unified/tiles/floor_east.png",
+      "category": "tiles",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python painterly 2.5D rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "东域淡银蓝白大理石绘本砖 256×256，柔和水银细纹与银辉，非扫描线。"
+    },
+    {
+      "filename": "m7-unified/tiles/floor_hub.png",
+      "category": "tiles",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python painterly 2.5D rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "终章象牙鎏金星轨圣坛地板 256×256，同心星盘轨比西域更庄重，金线仍低于角色。"
+    },
+    {
+      "filename": "m7-unified/tiles/floor_north.png",
+      "category": "tiles",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python painterly 2.5D rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "北域暖米砂岩/浅橡木工坊地板 256×256，明亮顶面，极淡鎏金齿轮星纹，可无缝拼接。"
+    },
+    {
+      "filename": "m7-unified/tiles/floor_south.png",
+      "category": "tiles",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python painterly 2.5D rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "南域暖沙青石岸砖 256×256，明亮温润砂石肌理，可无缝拼接。"
+    },
+    {
+      "filename": "m7-unified/tiles/floor_west.png",
+      "category": "tiles",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python painterly 2.5D rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "西域暖象牙星图石板 256×256，极淡星座连线，为 6 色光束让出舞台。"
+    },
+    {
+      "filename": "m7-unified/tiles/goal_altar.png",
+      "category": "tiles",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python painterly 2.5D rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "鎏金归星座圣坛 256×256 RGBA 透明底，雕花古铜八角星盘 + 青釉内凹圆槽 + 柔和琥珀中心光晕与柔墨描边。"
+    },
+    {
+      "filename": "m7-unified/tiles/seam_horizontal.png",
+      "category": "tiles",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python painterly 2.5D rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "横向星页折痕接缝 256×256 RGBA，柔和鎏金星线 + 纸页折痕微光节点 + 柔墨外沿，透明底。"
+    },
+    {
+      "filename": "m7-unified/tiles/seam_vertical.png",
+      "category": "tiles",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python painterly 2.5D rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "竖向星页折痕接缝 256×256 RGBA，柔和鎏金星线 + 纸页折痕微光节点 + 柔墨外沿，透明底。"
+    },
+    {
+      "filename": "m7-unified/tiles/wall_east.png",
+      "category": "tiles",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python painterly 2.5D rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "东域水银镜厅 2.5D 浅月白青釉石墙 256×256，顶面象牙叠淡银青，立面青釉中面，浅拱浮雕非按钮。"
+    },
+    {
+      "filename": "m7-unified/tiles/wall_hub.png",
+      "category": "tiles",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python painterly 2.5D rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "终章星页接缝 2.5D 青釉鎏金圣坛石墙 256×256，顶面青釉主色，金边仅角落与外沿（面积小于顶面 8%）。"
+    },
+    {
+      "filename": "m7-unified/tiles/wall_north.png",
+      "category": "tiles",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python painterly 2.5D rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "北域齿轮工坊 2.5D 青釉镶暖象牙石墙 256×256，顶面 72% + 立面 25% + 底影 3%，极淡鎏金齿轮暗纹，柔墨描边。"
+    },
+    {
+      "filename": "m7-unified/tiles/wall_south.png",
+      "category": "tiles",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python painterly 2.5D rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "南域潮汐浮萍渠 2.5D 青苔暖石围墙 256×256，象牙底上手绘稀疏青苔斑，可无缝拼接。"
+    },
+    {
+      "filename": "m7-unified/tiles/wall_west.png",
+      "category": "tiles",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python painterly 2.5D rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "西域棱镜光室 2.5D 暮紫暖金雕花石墙 256×256，低饱和暮紫象牙顶面与极淡星图金线，无中央水晶。"
+    },
+    {
+      "filename": "m7-unified/tiles/water_deep.png",
+      "category": "tiles",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python painterly 2.5D rendering (Pillow/numpy)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "清澈水彩蔚蓝深水 256×256，较浅渠降低约 8–12 明度，柔和星光波纹与渠底星屑，非墨蓝深渊。"
+    },
+    {
+      "filename": "m7-unified/ui/constellation_style_spec.json",
+      "category": "ui",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Hand-authored JSON style spec aligned to DESIGN.md §6.5 (2026-12-03)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-03",
+      "notes": "羊皮纸星图暖色三态与连线规范；替代深色星空版 ui/constellation_style_spec.json。"
+    },
+    {
+      "filename": "m7-unified/ui/icon_levels.png",
+      "category": "ui",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "选关：3×3 四角星阵（中心稍大）。透明底柔墨古铜。"
+    },
+    {
+      "filename": "m7-unified/ui/icon_reset.png",
+      "category": "ui",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "重置：近闭环回转箭头。透明底柔墨古铜。"
+    },
+    {
+      "filename": "m7-unified/ui/icon_rewind.png",
+      "category": "ui",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "回退：双左箭头（chevron）。透明底柔墨古铜，无深蓝圆底。"
+    },
+    {
+      "filename": "m7-unified/ui/icon_sound_off.png",
+      "category": "ui",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "音效关：喇叭+斜杠。透明底柔墨古铜。"
+    },
+    {
+      "filename": "m7-unified/ui/icon_sound_on.png",
+      "category": "ui",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "音效开：喇叭+双波纹。透明底柔墨古铜。"
+    },
+    {
+      "filename": "m7-unified/ui/icon_swap.png",
+      "category": "ui",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "换位/角色切换：双向环形交换箭头。透明底柔墨古铜。"
+    },
+    {
+      "filename": "m7-unified/ui/icon_undo.png",
+      "category": "ui",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "撤销：逆时针回弯箭头。透明底柔墨 #3E2D20 + 暖古铜高光 #B8832E，叠放于 ui_btn_circle_brass 羊皮纸圆心。"
+    },
+    {
+      "filename": "m7-unified/ui/icon_wait.png",
+      "category": "ui",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python procedural painterly rendering (Pillow/numpy, 4x supersample, DESIGN.md M7 palette)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-02",
+      "notes": "等待：沙漏（含金砂）。透明底柔墨古铜。"
+    },
+    {
+      "filename": "m7-unified/ui/star_node_cleared.png",
+      "category": "ui",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python/PIL 4× supersample 512→128 LANCZOS warm parchment star (DESIGN.md §6.5, 2026-12-03)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-03",
+      "notes": "羊皮纸星图已通关金星芒节点 128×128，含极淡青釉余辉。"
+    },
+    {
+      "filename": "m7-unified/ui/star_node_current.png",
+      "category": "ui",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python/PIL 4× supersample 512→128 LANCZOS warm parchment star (DESIGN.md §6.5, 2026-12-03)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-03",
+      "notes": "羊皮纸星图当前关金环脉冲星节点 128×128。"
+    },
+    {
+      "filename": "m7-unified/ui/star_node_locked.png",
+      "category": "ui",
+      "source_type": "ORIGINAL",
+      "source_url_or_tool": "Python/PIL 4× supersample 512→128 LANCZOS warm parchment star (DESIGN.md §6.5, 2026-12-03)",
+      "license": "Proprietary-Original",
+      "created_date": "2026-12-03",
+      "notes": "羊皮纸星图未点亮暖锡星节点 128×128，替代深色星空版 ui/star_node_locked.png。"
+    },
+    {
+      "filename": "m7-unified/ui/bg_starchart_upgrade.webp",
+      "category": "ui",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 1 星图高阶羊皮纸星云古卷底图（1920x1080 WebP q84，无文字无水印，含淡彩星云与鎏金罗盘底纹）。核验：98212 bytes。"
+    },
+    {
+      "filename": "m7-unified/ui/emblem_domain_north.webp",
+      "category": "ui",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 1 北域齿轮工坊微缩浮岛徽（512x512 RGBA WebP q84，透明底）。核验：38810 bytes。"
+    },
+    {
+      "filename": "m7-unified/ui/emblem_domain_east.webp",
+      "category": "ui",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 1 东域水银镜厅微缩浮岛徽（512x512 RGBA WebP q84，透明底）。核验：36888 bytes。"
+    },
+    {
+      "filename": "m7-unified/ui/emblem_domain_south.webp",
+      "category": "ui",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 1 南域潮汐荷渠微缩浮岛徽（512x512 RGBA WebP q84，透明底）。核验：55912 bytes。"
+    },
+    {
+      "filename": "m7-unified/ui/emblem_domain_west.webp",
+      "category": "ui",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 1 西域棱镜光室微缩浮岛徽（512x512 RGBA WebP q84，透明底）。核验：35488 bytes。"
+    },
+    {
+      "filename": "m7-unified/ui/emblem_domain_hub.webp",
+      "category": "ui",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 1 终章星页圣坛微缩浮岛徽（512x512 RGBA WebP q84，透明底）。核验：58368 bytes。"
+    },
+    {
+      "filename": "m7-unified/tiles/island_skirt_south.webp",
+      "category": "tiles",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 1 青釉暖石浮岛南缘岩裙（1024px 宽 RGBA WebP q85，透明底含悬垂青苔与碎浮石）。核验：61890 bytes。"
+    },
+    {
+      "filename": "m7-unified/tiles/decal_moss_01.webp",
+      "category": "tiles",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 1 岛缘悬垂青苔藤蔓与小花贴片（256x256 RGBA WebP q85，透明底）。核验：16506 bytes。"
+    },
+    {
+      "filename": "m7-unified/tiles/prop_lamp_post.webp",
+      "category": "tiles",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 1 岛角鎏金黄铜浑仪星灯柱（256x256 RGBA WebP q85，透明底）。核验：8382 bytes。"
+    },
+    {
+      "filename": "m7-unified/tiles/goal_altar_active.webp",
+      "category": "tiles",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 1 归星座八角圣坛激活点亮态（256x256 RGBA WebP q85，透明底）。核验：12182 bytes。"
+    },
+    {
+      "filename": "m7-unified/mechanisms/mech_lotus_carry.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 1 南域翡翠浮莲载人态平心莲叶（256x256 RGBA WebP q85，透明底）。核验：6362 bytes。"
+    },
+    {
+      "filename": "m7-unified/characters/char_cheng_push.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2A 阿澄前倾推箱动作态（256x256 RGBA WebP q85，透明底，脚底对齐基准线）。核验：10278 bytes。"
+    },
+    {
+      "filename": "m7-unified/characters/char_cheng_n.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2B 阿澄北向背影态（256x256 RGBA WebP q85，透明底，脚底对齐基准线）。核验：5490 bytes。"
+    },
+    {
+      "filename": "m7-unified/characters/char_cheng_cheer.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2B 阿澄通关举灯欢呼态（256x256 RGBA WebP q85，透明底，脚底对齐基准线）。核验：9714 bytes。"
+    },
+    {
+      "filename": "m7-unified/characters/char_suling_n.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2B 素菱北向背影态（256x256 RGBA WebP q85，透明底，脚底对齐基准线）。核验：5478 bytes。"
+    },
+    {
+      "filename": "m7-unified/characters/char_suling_e.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2B 素菱东向侧身态（256x256 RGBA WebP q85，透明底，脚底对齐基准线）。核验：5836 bytes。"
+    },
+    {
+      "filename": "m7-unified/characters/char_suling_pull.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2B 素菱星铃磁引拉箱动作态（256x256 RGBA WebP q85，透明底，脚底对齐基准线）。核验：9272 bytes。"
+    },
+    {
+      "filename": "m7-unified/characters/char_suling_cheer.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2B 素菱通关举铃欢呼态（256x256 RGBA WebP q85，透明底，脚底对齐基准线）。核验：10278 bytes。"
+    },
+    {
+      "filename": "m7-unified/characters/char_ni_n.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2B 霓北向背影态（256x256 RGBA WebP q85，透明底，脚底对齐基准线）。核验：5988 bytes。"
+    },
+    {
+      "filename": "m7-unified/characters/char_ni_swap.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2B 霓星线牵引换位动作态（256x256 RGBA WebP q85，透明底，朝右对齐基准线）。核验：7496 bytes。"
+    },
+    {
+      "filename": "m7-unified/characters/char_ni_cheer.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2B 霓通关星尘欢呼态（256x256 RGBA WebP q85，透明底，脚底对齐基准线）。核验：10116 bytes。"
+    },
+    {
+      "filename": "m7-unified/mechanisms/mech_crate_slotted.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2B 星箱入槽金纹点亮态（256x256 RGBA WebP q85，透明底）。核验：12304 bytes。"
+    },
+    {
+      "filename": "m7-unified/mechanisms/mech_mirror_fixed_hi.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2B 东域雕石鎏金固定镜高精版（256x256 RGBA WebP q85，透明底）。核验：10460 bytes。"
+    },
+    {
+      "filename": "m7-unified/mechanisms/mech_mirror_pushable_hi.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2B 东域胡桃木铜轮可推镜高精版（256x256 RGBA WebP q85，透明底）。核验：9602 bytes。"
+    },
+    {
+      "filename": "m7-unified/mechanisms/mech_prism_emitter_charged.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2B 西域棱镜发射器充能金辉态（256x256 RGBA WebP q85，透明底）。核验：11624 bytes。"
+    },
+    {
+      "filename": "m7-unified/characters/char_man_n.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Codex GPT Image (image_gen__imagegen) + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2B 阿满北向背影态（256x256 RGBA WebP q85，透明底，脚底对齐基准线）。核验：4918 bytes。"
+    },
+    {
+      "filename": "m7-unified/characters/char_man_e.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Codex GPT Image (image_gen__imagegen) + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2B 阿满东向提灯侧身态（256x256 RGBA WebP q85，透明底，脚底对齐基准线）。核验：5246 bytes。"
+    },
+    {
+      "filename": "m7-unified/characters/char_man_cheer.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Codex GPT Image (image_gen__imagegen) + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2B 阿满通关举灯欢呼态（256x256 RGBA WebP q85，透明底，脚底对齐基准线）。核验：7302 bytes。"
+    },
+    {
+      "filename": "m7-unified/characters/char_cheng_e.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2 终章 阿澄东向提灯侧身态（256x256 RGBA WebP q85，透明底，脚底对齐基准线）。核验：6578 bytes。"
+    },
+    {
+      "filename": "m7-unified/characters/char_ni_e.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2 终章 霓东向漫步侧身态（256x256 RGBA WebP q85，透明底，脚底对齐基准线）。核验：7832 bytes。"
+    },
+    {
+      "filename": "m7-unified/characters/fx_yinying_shimmer.webp",
+      "category": "sprites",
+      "source_type": "AIGC",
+      "source_url_or_tool": "Antigravity image-generator + ImageMagick alpha matting + cwebp (2026-12-04)",
+      "license": "AIGC-Commercial (disclosed in TapTap AIGC declaration)",
+      "created_date": "2026-12-04",
+      "notes": "Wave 2 终章 东域镜影分身银青星辉高精态（256x256 RGBA WebP q85，透明底，脚底对齐基准线）。核验：6686 bytes。"
+    }
+  ],
+  "level_files": [
+    "east_01.json",
+    "east_03.json",
+    "east_07.json",
+    "fusion_m2_01.json",
+    "fusion_m2_03.json",
+    "hxm_01.json",
+    "north_01.json",
+    "north_03.json",
+    "north_04.json",
+    "south_01.json",
+    "south_04.json",
+    "south_05.json",
+    "west_01.json",
+    "west_03.json",
+    "west_05.json"
+  ],
+  "dist_note": "PR-H slim dist: store/* + M0–M5 sprites/tiles/legacy ui (except cadpa_8plus.*) + redundant .wav omitted; m6/m7 PNG recompressed"
+}

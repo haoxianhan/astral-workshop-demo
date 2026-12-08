@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "rule_version": "m0-v1.0",
+  "level_id": "east_03",
+  "world_or_fusion": "mirror_east",
+  "grid": {
+    "width": 8,
+    "height": 5,
+    "wrap_edges": false
+  },
+  "seams": {
+    "vertical_x": null,
+    "horizontal_y": null
+  },
+  "tiles": [
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "goal",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall"
+  ],
+  "entities": [
+    {
+      "id": 1,
+      "kind": "hero",
+      "x": 1,
+      "y": 1,
+      "is_active": true,
+      "capabilities": {
+        "push_strength": 1,
+        "can_pull": false,
+        "can_swap": false
+      }
+    },
+    {
+      "id": 2,
+      "kind": "mirror",
+      "x": 2,
+      "y": 1,
+      "mirror_fixed": false,
+      "arm_a": "W",
+      "arm_b": "S",
+      "pushable": true
+    }
+  ],
+  "intended_mechanisms": [
+    "mirror_pushable",
+    "mirror_swap_self"
+  ],
+  "golden_solution": [
+    "E",
+    "W",
+    "ActivateMirror"
+  ],
+  "originality_checked": true,
+  "verification": {
+    "min_steps": 3,
+    "solver_status": "verified",
+    "final_state_hash": "cd790529529e71c9"
+  }
+}
