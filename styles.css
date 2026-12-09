@@ -933,6 +933,27 @@ body.replay-active #hintDrawer { display: none !important; }
 }
 .privacy-modal { z-index: 55; }
 .prologue-modal { z-index: 58; }
+.enter-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(46, 36, 28, 0.28);
+  pointer-events: auto;
+}
+.enter-loading[hidden] { display: none !important; }
+.enter-loading p {
+  margin: 0;
+  padding: 0.7rem 1.1rem;
+  border-radius: 999px;
+  background: rgba(246, 238, 219, 0.96);
+  color: #3b2d22;
+  border: 1px solid rgba(184, 134, 58, 0.85);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+}
 .ceremony-modal { z-index: 59; }
 .ending-modal { z-index: 60; }
 .codex-modal { z-index: 68; }

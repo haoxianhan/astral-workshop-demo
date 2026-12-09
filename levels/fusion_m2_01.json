@@ -28,9 +28,9 @@
     "wall",
     "wall",
     "wall",
-    "floor",
-    "floor",
-    "floor",
+    "wall",
+    "wall",
+    "wall",
     "floor",
     "goal",
     "floor",
@@ -108,7 +108,7 @@
   "verification": {
     "min_steps": 6,
     "solver_status": "verified",
-    "final_state_hash": "26fa5f1cae4ec323"
+    "final_state_hash": "dc446791f4b34d8a"
   },
   "currents": [
     "none",

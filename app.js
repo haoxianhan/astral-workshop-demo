@@ -94,13 +94,12 @@ import {
         return { id: g.id, label: g.label, ids };
       }).filter((g) => g.ids.length > 0)
     : FULL_BASE_CAMPAIGN_GROUPS;
-  const HIDDEN_LEVEL_IDS = IS_CURATED_DEMO
-    ? []
-    : [
-        "hidden_01","hidden_02","hidden_03","hidden_04","hidden_05","hidden_06","hidden_07",
-        "hidden_08","hidden_09","hidden_10","hidden_11","hidden_12","hidden_13","hidden_14",
-        "hidden_15","hidden_16","hidden_17","hidden_18","hidden_19","hidden_20",
-      ];
+  const FULL_HIDDEN_LEVEL_IDS = [
+    "hidden_01","hidden_02","hidden_03","hidden_04","hidden_05","hidden_06","hidden_07",
+    "hidden_08","hidden_09","hidden_10","hidden_11","hidden_12","hidden_13","hidden_14",
+    "hidden_15","hidden_16","hidden_17","hidden_18","hidden_19","hidden_20",
+  ];
+  const HIDDEN_LEVEL_IDS = IS_CURATED_DEMO ? [] : FULL_HIDDEN_LEVEL_IDS;
   const CAMPAIGN_GROUPS = HIDDEN_LEVEL_IDS.length
     ? BASE_CAMPAIGN_GROUPS.concat([
         { id: "hidden", label: "", ids: HIDDEN_LEVEL_IDS.slice(), hiddenTier: true },
@@ -427,18 +426,41 @@ import {
     return true;
   }
 
+  let enterNarrativeGen = 0;
+  let sceneDissolveUntil = 0;
+  let sceneDissolvePending = false;
+  let enterChromeReady = false;
+
   function beginSceneDissolve() {
     const stage = document.querySelector(".board-stage");
-    if (!stage) return;
-    if (!sceneMotionLive()) {
-      stage.classList.remove("scene-dissolve", "scene-hold", "scene-shown");
+    const clearDissolve = () => {
+      if (stage) stage.classList.remove("scene-dissolve", "scene-hold", "scene-shown");
+    };
+    if (!stage) {
+      sceneDissolvePending = false;
+      sceneDissolveUntil = performance.now();
       return;
     }
+    const adBlockingFade = PortalSDK.isAdInFlight() && splashDismissed && !splashVisuallyUp() && !still();
+    if (!sceneMotionLive()) {
+      if (adBlockingFade) {
+        sceneDissolvePending = true;
+        sceneDissolveUntil = Number.POSITIVE_INFINITY;
+        clearDissolve();
+        return;
+      }
+      sceneDissolvePending = false;
+      sceneDissolveUntil = performance.now();
+      clearDissolve();
+      return;
+    }
+    sceneDissolvePending = false;
     stage.classList.remove("scene-shown");
     stage.classList.add("scene-dissolve", "scene-hold");
     void stage.offsetWidth;
     stage.classList.remove("scene-hold");
     stage.classList.add("scene-shown");
+    sceneDissolveUntil = performance.now() + SCENE_DISSOLVE_MS;
   }
 
   function applyPlayBackground() {
@@ -948,6 +970,41 @@ import {
     else PortalSDK.gameplayStop();
   }
 
+  function portalMayShowAds() {
+    return PortalSDK.hasAds() && !IS_CURATED_DEMO;
+  }
+
+  function sectorsDiffer(fromId, toId) {
+    if (!fromId || !toId) return false;
+    return Narrative.sectorIdFromLevel(fromId) !== Narrative.sectorIdFromLevel(toId);
+  }
+
+  async function returnToStarChart() {
+    const returning = splashDismissed && !splashVisuallyUp() && !!currentId;
+    if (returning && portalMayShowAds()) {
+      await PortalSDK.requestCommercialBreak();
+    }
+    openStarChart();
+  }
+
+  function releaseStuckAdLayer() {
+    document.body.style.pointerEvents = "";
+    document.documentElement.style.pointerEvents = "";
+    const selectors = [
+      "#poki-sdk-container",
+      ".pokiSdkContainer",
+      "[id*='poki-ad']",
+      "[class*='poki-ad']",
+      "[id*='crazygames-ad']",
+      "[class*='crazygames-ad']",
+    ];
+    document.querySelectorAll(selectors.join(",")).forEach((el) => {
+      if (el === document.body || el === document.documentElement) return;
+      el.style.pointerEvents = "none";
+      el.setAttribute("aria-hidden", "true");
+    });
+  }
+
   function applyPortalChrome() {
     if (IS_CURATED_DEMO) {
       ["#btnSplashDaily", "#btnChartDaily", "#btnHiddenPreview", "#chartHiddenMeta"].forEach((sel) => {
@@ -979,7 +1036,11 @@ import {
     const run = (async () => {
       hideSplash();
       closeStarChart();
-      await loadLevel(nextRecommendedId());
+      try {
+        await loadLevel(nextRecommendedId());
+      } finally {
+        hideEnterLoading();
+      }
       syncPortalGameplay();
     })();
     coverPlayInflight = run;
@@ -1107,6 +1168,19 @@ import {
     wakeBoard("ui");
   }
 
+  function showEnterLoading() {
+    const el = $("#enterLoading");
+    if (!el) return;
+    const label = $("#enterLoadingText");
+    if (label) label.textContent = I18n.t("ui.prologue.entering", null, "正在进入工坊…");
+    el.hidden = false;
+  }
+
+  function hideEnterLoading() {
+    const el = $("#enterLoading");
+    if (el) el.hidden = true;
+  }
+
   function closePrologue({ skipped = false } = {}) {
     const m = $("#prologue");
     const wasOpen = overlayLogicallyOpen(m, { mode: "class" });
@@ -1117,6 +1191,7 @@ import {
       prologueReplay = false;
       return;
     }
+    const enterPlay = !skipped && !prologueReplay && (splashVisuallyUp() || !splashDismissed);
     if (!prologueReplay) {
       narrativeFlags.prologueSeen = true;
       persistNarrativeFlags();
@@ -1125,8 +1200,11 @@ import {
     prologueAfterClose = null;
     prologueReplay = false;
     wakeBoard("ui");
+    if (enterPlay) showEnterLoading();
     if (cb) {
       try { cb({ skipped: !!skipped }); } catch (_) {}
+    } else if (enterPlay) {
+      queueCoverPlayAfterPrologue();
     }
   }
 
@@ -1701,7 +1779,7 @@ import {
     closeExitConfirm();
     if (kind === "leave-play") {
       hideWin();
-      openStarChart();
+      void returnToStarChart();
       return { action: "left-play" };
     }
     try {
@@ -2196,7 +2274,7 @@ import {
       btn3.disabled = hintMaxRevealed < 2;
       const lbl3 = btn3.querySelector(".hint-tier-label");
       if (lbl3) {
-        const useRewardLabel = PortalSDK.hasAds() && hintMaxRevealed < 3;
+        const useRewardLabel = portalMayShowAds() && hintMaxRevealed < 3;
         lbl3.textContent = I18n.t(useRewardLabel ? "ui.hint.tier3Rewarded" : "ui.hint.tier3");
       }
     }
@@ -2263,6 +2341,8 @@ import {
   }
 
   async function loadLevelFromObject(meta, { id, custom } = {}) {
+    enterChromeReady = false;
+    enterNarrativeGen += 1;
     clearBanner();
     hideWin();
     hideNarrativeBubble();
@@ -2316,6 +2396,8 @@ import {
   }
 
   async function loadLevel(id) {
+    enterChromeReady = false;
+    enterNarrativeGen += 1;
     clearBanner();
     hideWin();
     hideNarrativeBubble();
@@ -2902,7 +2984,7 @@ import {
     const el = $("#swipeCoach");
     if (!el) return;
     const bubbleVisible = !!($("#narrativeBubble") && !$("#narrativeBubble").hidden);
-    const show = currentId === "north_01" && stepCount === 0 && !swipeCoachDismissed && !customLevelPlaying && !bubbleVisible;
+    const show = enterChromeReady && currentId === "north_01" && stepCount === 0 && !swipeCoachDismissed && !customLevelPlaying && !bubbleVisible;
     el.hidden = !show;
     if (!show) return;
     const text = $("#swipeCoachText");
@@ -2911,7 +2993,30 @@ import {
     if (dismiss) dismiss.textContent = I18n.t("ui.coach.dismiss");
   }
 
+  function enterNarrativeReady() {
+    if (sceneDissolvePending && !PortalSDK.isAdInFlight()) beginSceneDissolve();
+    if (PortalSDK.isAdInFlight()) return false;
+    return performance.now() >= sceneDissolveUntil;
+  }
+
   function maybeNarrativeOnEnter(levelId) {
+    const gen = ++enterNarrativeGen;
+    const tick = () => {
+      if (gen !== enterNarrativeGen || currentId !== levelId) return;
+      if (!enterNarrativeReady()) {
+        const wait = PortalSDK.isAdInFlight()
+          ? 40
+          : Math.max(16, sceneDissolveUntil - performance.now());
+        setTimeout(tick, Number.isFinite(wait) ? wait : 40);
+        return;
+      }
+      presentEnterNarrative(levelId);
+    };
+    tick();
+  }
+
+  function presentEnterNarrative(levelId) {
+    enterChromeReady = true;
     const sector = Narrative.sectorIdFromLevel(levelId);
     const firstSector = !narrativeSeen.sectors.has(sector);
     if (firstSector) narrativeSeen.sectors.add(sector);
@@ -5110,14 +5215,28 @@ import {
     document.querySelectorAll(".hint-tier-btn[data-reveal]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const tier = parseInt(btn.getAttribute("data-reveal"), 10) || 1;
-        if (tier === 3 && hintMaxRevealed < 3 && PortalSDK.hasAds()) {
+        if (tier === 3 && hintMaxRevealed < 3 && portalMayShowAds()) {
+          const boardId = currentId;
+          const boardSteps = stepCount;
           btn.disabled = true;
-          const res = await PortalSDK.requestRewardedBreak();
-          if (res.granted) {
+          let res = { granted: false, skipped: false, reason: "unavailable" };
+          try {
+            res = await PortalSDK.requestRewardedBreak();
+          } catch (_) {
+            res = { granted: false, skipped: false, reason: "unavailable" };
+          } finally {
+            btn.disabled = false;
+            releaseStuckAdLayer();
+          }
+          if (currentId !== boardId || stepCount !== boardSteps) {
+            refreshHintDrawer();
+            return;
+          }
+          if (res && res.granted) {
             revealHintTier(3);
           } else {
             refreshHintDrawer();
-            const msgKey = res.skipped ? "ui.banner.adSkipped" : "ui.banner.adUnavailable";
+            const msgKey = res && res.skipped ? "ui.banner.adSkipped" : "ui.banner.adUnavailable";
             showBanner(I18n.t(msgKey), "deadlock", { key: msgKey });
           }
           return;
@@ -5338,7 +5457,7 @@ import {
     if (btnSplashDaily) btnSplashDaily.onclick = () => openDailyOverlay();
     const btnSplashEditor = $("#btnSplashEditor");
     if (btnSplashEditor) btnSplashEditor.onclick = () => openEditor();
-    $("#btnStarChart").onclick = () => openStarChart();
+    $("#btnStarChart").onclick = () => { void returnToStarChart(); };
     $("#btnCloseChart").onclick = () => closeStarChart();
     const btnChartEditor = $("#btnChartEditor");
     if (btnChartEditor) btnChartEditor.onclick = () => openEditor();
@@ -5347,18 +5466,20 @@ import {
     $("#btnContinue").onclick = () => { dailyPlayingDate = null; loadLevel(nextRecommendedId()); };
     $("#btnNextLevel").onclick = async () => {
       dailyPlayingDate = null;
-      if (PortalSDK.hasAds()) {
+      const idx = LEVEL_IDS.indexOf(currentId);
+      const next = idx >= 0 && idx < LEVEL_IDS.length - 1 ? LEVEL_IDS[idx + 1] : nextRecommendedId();
+      if (portalMayShowAds() && sectorsDiffer(currentId, next)) {
         // Await the ad before any level change. Do not markBusy during this
         // window; a later scene dissolve must wait until the await returns
         // and must not hold the governor busy while the ad is in flight.
+        // Commercial breaks are limited to a domain change. Same-domain
+        // next-level and in-level play do not interrupt.
         await PortalSDK.requestCommercialBreak();
       }
-      const idx = LEVEL_IDS.indexOf(currentId);
-      const next = idx >= 0 && idx < LEVEL_IDS.length - 1 ? LEVEL_IDS[idx + 1] : nextRecommendedId();
       await loadLevel(next);
       syncPortalGameplay();
     };
-    $("#btnBackChart").onclick = () => { hideWin(); openStarChart(); };
+    $("#btnBackChart").onclick = () => { hideWin(); void returnToStarChart(); };
     const btnShareCard = $("#btnShareCard");
     if (btnShareCard) {
       btnShareCard.onclick = () => {
@@ -6108,7 +6229,7 @@ import {
     coverWarmupDone = true;
     PortalSDK.loadingFinished();
     if (coverPlayQueued) await beginCoverPlay();
-    if (!PortalSDK.isPortal() && "serviceWorker" in navigator) {
+    if (!PortalSDK.isPortal() && !IS_CURATED_DEMO && "serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
     historyBridge.beginSession();
@@ -6210,7 +6331,7 @@ import {
       hiddenPreviewUnlocked = true;
       writeHiddenPreviewFlag(true);
       chartZone = "hidden";
-      openStarChart();
+      void returnToStarChart();
       renderStarChart();
     },
   };

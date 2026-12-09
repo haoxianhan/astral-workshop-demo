@@ -352,7 +352,8 @@ export const catalog = Object.freeze({
       "prev": "Previous page",
       "next": "Next page",
       "skip": "Skip",
-      "finish": "Enter the workshop"
+      "finish": "Enter the workshop",
+      "entering": "Entering the workshop…"
     },
     "ceremony": {
       "continue": "Continue"
@@ -473,8 +474,8 @@ export const catalog = Object.freeze({
       "locked": "Locked"
     },
     "firstHints": {
-      "north_01": "Swipe on the board to take a step: up is north, down is south, left is west, right is east. A tap, or a very short drag, does not move you.",
-      "north_01_desktop": "Use Arrow keys / WASD (or click a tile) to move · Z to undo · Hold R to reset · H for hints.",
+      "north_01": "Swipe on the board to take a step: up is north, down is south, left is west, right is east. A tap, or a very short drag, does not move you. Push the star-crate aside, then step onto the lamp pedestal.",
+      "north_01_desktop": "Use Arrow keys / WASD (or click a tile) to move · Z to undo · Hold R to reset · H for hints. Push the star-crate aside, then step onto the lamp pedestal.",
       "north_03": "Some star-crates won’t be pushed. Step in front and let the bell draw them after you.",
       "north_04": "No need to go the long way. A wink will trade your place with the star-crate beside you.",
       "east_01": "Tap the mirror action, or press E or Space to try the mirror.",
@@ -483,8 +484,8 @@ export const catalog = Object.freeze({
       "hxm_01": "Across the seam, both domain rules apply at once"
     },
     "coach": {
-      "swipe": "Swipe on the board to take a step: up is north, down is south, left is west, right is east. A tap, or a very short drag, does not move you. Then push the star-crate in front of you onto the lamp pedestal.",
-      "desktop": "Use Arrow keys / WASD (or click a tile) to move, Z to undo, hold R to reset, and H for hints. Push the star-crate onto the lamp pedestal.",
+      "swipe": "Swipe on the board to take a step: up is north, down is south, left is west, right is east. A tap, or a very short drag, does not move you. Push the star-crate aside, then step onto the lamp pedestal.",
+      "desktop": "Use Arrow keys / WASD (or click a tile) to move, Z to undo, hold R to reset, and H for hints. Push the star-crate aside, then step onto the lamp pedestal.",
       "dismiss": "Got it"
     },
     "save": {
@@ -862,6 +863,9 @@ export const catalog = Object.freeze({
     "tierMechanism": "How things work",
     "tierStage": "Plan your route",
     "tierStep": "Your next move",
+    "north01": {
+      "aside": "Push the star-crate aside, then step onto the lamp pedestal."
+    },
     "nextStep": "Next move: {step}",
     "moreBeats": "Beat {n} revealed",
     "observe": "Look at the pieces on the board and what each friend can do. There’s a quiet way through.",
@@ -1019,7 +1023,7 @@ export const catalog = Object.freeze({
     "north_01": {
       "title": "A Crate by Lamplight",
       "speaker": "Cheng",
-      "whisper": "Swipe on the board to move: up north, down south, left west, right east. A short tap does not take a step. Then gently push the star-crate in front of you onto the lamp pedestal.",
+      "whisper": "Swipe on the board to move: up north, down south, left west, right east. A short tap does not take a step. Push the star-crate aside, then step onto the lamp pedestal.",
       "speakerId": "cheng"
     },
     "north_02": {

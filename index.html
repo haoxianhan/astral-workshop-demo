@@ -9,9 +9,8 @@
   <title data-i18n="meta.title">Astral Workshop</title>
   <link rel="icon" href="./favicon.ico" />
 <link rel="stylesheet" href="./styles.css" />
-  <script>window.__ASTRAL_PORTAL__ = "poki";</script>
+  <script>window.__ASTRAL_PORTAL__ = "none";</script>
   <script>window.__ASTRAL_DEMO_LEVELS__ = {"north":["north_01","north_03","north_04"],"east":["east_01","east_03","east_07"],"south":["south_01","south_04","south_05"],"west":["west_01","west_03","west_05"],"seam":["hxm_01","fusion_m2_01","fusion_m2_03"]};</script>
-  <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
 </head>
 <body class="theme-m6">
   <!-- M6 Cover: storybook twilight illustration -->
@@ -114,7 +113,7 @@
     <section class="board-wrap" id="boardWrap">
       <div id="microHint" class="hint-bar bookmark-hint" hidden role="status"></div>
       <div id="swipeCoach" class="swipe-coach parchment-page" hidden>
-        <p id="swipeCoachText" data-i18n="ui.coach.swipe">在棋盘上用手指滑动来走一步：向上是北，向下是南，向左是西，向右是东。轻轻点按，或很短的拖动，不会移动。然后把眼前的星箱推到灯台上。</p>
+        <p id="swipeCoachText" data-i18n="ui.coach.swipe">在棋盘上用手指滑动来走一步：向上是北，向下是南，向左是西，向右是东。轻轻点按，或很短的拖动，不会移动。然后把眼前的星箱推开，自己站上灯台。</p>
         <button type="button" id="btnSwipeCoachDismiss" class="touch-target wood-ribbon compact" data-i18n="ui.coach.dismiss">知道了</button>
       </div>
       <div id="narrativeBubble" class="narrative-bubble" hidden role="status" aria-live="polite">
@@ -649,6 +648,10 @@
       <li><span data-i18n="ui.gamepad.btnStart">开始键</span></li>
     </ul>
     <button type="button" id="btnGamepadToastClose" class="touch-target wood-ribbon compact" data-i18n="ui.chart.close">关闭</button>
+  </div>
+
+  <div id="enterLoading" class="enter-loading" hidden role="status" aria-live="polite">
+    <p id="enterLoadingText" data-i18n="ui.prologue.entering">正在进入工坊…</p>
   </div>
 
   <script type="module" src="./app.js"></script>

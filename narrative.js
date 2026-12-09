@@ -144,7 +144,7 @@ export const Narrative = (() => {
   };
 
   const LEVELS = {
-    north_01: { title: "灯前一箱", speaker: "阿澄", whisper: "在棋盘上滑动来走：上北、下南、左西、右东。短按不会动。把眼前这只星箱，慢慢推到灯台上。" },
+    north_01: { title: "灯前一箱", speaker: "阿澄", whisper: "在棋盘上滑动来走：上北、下南、左西、右东。短按不会动。把眼前的星箱推开，自己站上灯台。" },
     north_02: { title: "并排前行", speaker: "阿澄", whisper: "两只箱子可以一起走，别拆开推。" },
     north_03: { title: "身后一铃", speaker: "素铃", whisper: "它不肯被推。站到前面，轻轻牵回来。" },
     north_04: { title: "邻座对调", speaker: "霓儿", whisper: "别绕远路。和旁边的星箱换个位置就好。" },

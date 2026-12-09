@@ -202,6 +202,15 @@ export const HintEngine = (() => {
   function tier2Text(levelMeta) {
     const mechs = (levelMeta && levelMeta.intended_mechanisms) || [];
     const golden = (levelMeta && levelMeta.golden_solution) || [];
+    if (levelMeta && levelMeta.level_id === "north_01") {
+      return {
+        tier: 2,
+        title: hintText("hints.tierStage", "阶段思路"),
+        body: hintText("hints.north01.aside", "把眼前的星箱推开，自己站上灯台。"),
+        extra: [],
+        mechanisms: mechs.slice(),
+      };
+    }
     const staged = stagedLines(levelMeta && levelMeta.level_id);
     if (staged) {
       return {
