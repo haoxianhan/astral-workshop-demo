@@ -2,6 +2,59 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <script>
+  (function () {
+    var root = document.documentElement;
+    root.setAttribute("data-astral-boot", "pending");
+    var KEY = "astral_workshop_locale_v1";
+    var IDS = ["zh-CN", "zh-TW", "en", "ja"];
+    function norm(raw, fb) {
+      var s = String(raw || "").trim().replace(/_/g, "-");
+      if (!s) return fb;
+      if (IDS.indexOf(s) >= 0) return s;
+      var lower = s.toLowerCase();
+      if (lower === "zh-tw" || lower === "zh-hk" || lower === "zh-mo" || lower.indexOf("zh-hant") === 0) return "zh-TW";
+      if (lower === "zh" || lower === "zh-cn" || lower === "zh-sg" || lower.indexOf("zh-hans") === 0) return "zh-CN";
+      if (lower.indexOf("ja") === 0) return "ja";
+      if (lower.indexOf("en") === 0) return "en";
+      return fb;
+    }
+    window.__astralBootLocale = function () {
+      var portal = false;
+      try { portal = !!(window.__ASTRAL_PORTAL__ && window.__ASTRAL_PORTAL__ !== "none"); } catch (e) {}
+      var fb = portal ? "en" : "zh-CN";
+      var saved = null;
+      try { saved = localStorage.getItem(KEY); } catch (e2) {}
+      var navLang = fb;
+      try { navLang = navigator.language || navigator.userLanguage || fb; } catch (e3) {}
+      var locale = saved ? norm(saved, fb) : norm(navLang, fb);
+      root.lang = locale;
+      root.setAttribute("data-boot-locale", locale);
+      var titles = {
+        "zh-CN": "\u5931\u5e8f\u7684\u5929\u6587\u5de5\u574a",
+        "zh-TW": "\u5931\u5e8f\u7684\u5929\u6587\u5de5\u574a",
+        en: "Astral Workshop",
+        ja: "\u661f\u3081\u3050\u308a\u306e\u5929\u6587\u5de5\u623f"
+      };
+      if (titles[locale]) document.title = titles[locale];
+      var demo = false;
+      try {
+        var map = window.__ASTRAL_DEMO_LEVELS__;
+        demo = !!(map && typeof map === "object" && !Array.isArray(map));
+      } catch (e4) {}
+      root.classList.toggle("astral-curated-demo", demo);
+      return locale;
+    };
+    window.__astralBootLocale();
+  })();
+  </script>
+  <style id="astral-boot-guard">
+    html[data-astral-boot="pending"] body { visibility: hidden !important; }
+    html.astral-curated-demo #btnSplashDaily,
+    html.astral-curated-demo #btnChartDaily,
+    html.astral-curated-demo #btnHiddenPreview,
+    html.astral-curated-demo #chartHiddenMeta { display: none !important; }
+  </style>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
   <meta name="theme-color" content="#e8c98a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -13,8 +66,17 @@
   <script>window.__ASTRAL_DEMO_LEVELS__ = {"north":["north_01","north_03","north_04"],"east":["east_01","east_03","east_07"],"south":["south_01","south_04","south_05"],"west":["west_01","west_03","west_05"],"seam":["hxm_01","fusion_m2_01","fusion_m2_03"]};</script>
 </head>
 <body class="theme-m6">
+  <script>
+  if (window.__astralBootLocale) window.__astralBootLocale();
+  </script>
   <!-- M6 Cover: storybook twilight illustration -->
   <div id="splash" class="splash" role="dialog" aria-modal="true" aria-label="标题封面" data-i18n-attr="aria-label:ui.splash.aria">
+    <div class="splash-lang" id="splashLang" role="group" aria-label="语言" data-i18n-attr="aria-label:ui.lang.sectionTitle">
+      <button type="button" class="splash-lang-btn locale-btn" data-locale="zh-CN" data-i18n="ui.lang.shortZhCN" data-i18n-attr="aria-label:ui.lang.zhCN">简</button>
+      <button type="button" class="splash-lang-btn locale-btn" data-locale="zh-TW" data-i18n="ui.lang.shortZhTW" data-i18n-attr="aria-label:ui.lang.zhTW">繁</button>
+      <button type="button" class="splash-lang-btn locale-btn" data-locale="en" data-i18n="ui.lang.shortEn" data-i18n-attr="aria-label:ui.lang.en">EN</button>
+      <button type="button" class="splash-lang-btn locale-btn" data-locale="ja" data-i18n="ui.lang.shortJa" data-i18n-attr="aria-label:ui.lang.ja">日</button>
+    </div>
     <div class="splash-sky" aria-hidden="true">
       <img
         class="splash-cover-img"
@@ -81,7 +143,7 @@
         <span class="hud-sep" aria-hidden="true">·</span>
         <span class="hud-stars" id="hudStars" title="最佳星级" aria-label="最佳星级" data-i18n-attr="title:ui.hud.bestStars;aria-label:ui.hud.bestStars">☆☆☆</span>
         <span class="hud-sep" aria-hidden="true">·</span>
-        <span><span data-i18n="ui.hud.undo">撤销</span> <strong id="undoDepth">0</strong></span>
+        <span><span data-i18n="ui.hud.undo">可回退</span> <strong id="undoDepth">0</strong></span>
         <span class="debug-only hud-debug" hidden>
           <span class="hud-sep">·</span>
           <span id="engineMode">…</span>
@@ -218,7 +280,7 @@
             <button type="button" id="btnHintNextStep" class="touch-target wood-ribbon compact hint-next-step" hidden data-i18n="ui.hint.nextBeat">再看下一拍</button>
           </section>
         </div>
-        <p class="hint-drawer-foot" data-i18n="ui.hint.foot">使用提示通关会在星图记为「提示通关」；无提示再通关可升级为「独立通关」。</p>
+        <p class="hint-drawer-foot" data-i18n="ui.hint.foot">只看第 1 层「机制启发」不降星，也不记为提示通关。展开第 2 层或第 3 层才记为提示通关；无提示再通关可升级为独立通关。</p>
       </div>
     </div>
   </div>
@@ -239,9 +301,10 @@
           <p class="chart-hidden-meta" id="chartHiddenMeta" hidden data-i18n="ui.chart.hiddenLocked">秘星未启</p>
           <p class="chart-legend" id="chartLegend" aria-label="通关图例" data-i18n-attr="aria-label:ui.chart.legendAria">
             <span class="chart-legend-item solo" title="独立通关：未使用提示" data-i18n="ui.chart.legendSolo" data-i18n-attr="title:ui.chart.legendSoloTitle">✦ 独立通关</span>
-            <span class="chart-legend-item hinted" title="提示通关：使用过提示" data-i18n="ui.chart.legendHinted" data-i18n-attr="title:ui.chart.legendHintedTitle">✧ 提示通关</span>
+            <span class="chart-legend-item hinted" title="提示通关：展开过第 2 层或第 3 层。只看第 1 层不记为提示通关。" data-i18n="ui.chart.legendHinted" data-i18n-attr="title:ui.chart.legendHintedTitle">✧ 提示通关</span>
             <span class="chart-legend-item stars" title="步数星级" data-i18n="ui.chart.legendStars" data-i18n-attr="title:ui.chart.legendStarsTitle">★ 最优步</span>
           </p>
+          <p id="chartDemoOrder" class="chart-demo-order" data-i18n="ui.chart.demoOrderNote" hidden>本 Demo 星序 01–15，按北、东、南、西、接缝的游玩顺序编号。</p>
         </div>
         <div class="starchart-head-actions">
           <button type="button" id="btnHiddenPreview" class="touch-target wood-ribbon compact" aria-pressed="false" data-i18n="ui.chart.previewHidden">预览秘星</button>
@@ -433,6 +496,7 @@
   <div class="modal" id="about" aria-hidden="true">
     <div class="card about-card parchment-page">
       <h3 data-i18n="ui.about.title">关于与隐私</h3>
+      <p id="aboutDemoLevels" data-i18n="ui.about.demoLevels" hidden>本 Demo 含 15 关</p>
       <section>
         <h4 data-i18n="ui.about.versionH">版本与运行方式</h4>
         <p id="aboutVersionP" data-i18n="ui.about.versionP">当前版本 <strong>v0.1.0</strong>。本作为纯离线单机益智游戏，无需联网即可游玩；无内购、无广告、无体力限制。</p>
@@ -472,7 +536,7 @@
       </section>
       <section>
         <h4 data-i18n="ui.about.aigcH">原创与 AIGC 披露</h4>
-        <p data-i18n="ui.about.aigcP">核心玩法、100 道原创关卡（80 道主线 + 20 道秘星隐藏关）、循环配乐与音效，以及棋盘地砖、机关和界面控件等主要资产由我们原创制作。经 AI 辅助生成并已合规登记的包括：封面主视觉、手绘场景远景底图、星图羊皮纸底图、风格化角色精灵与头像，以及商店宣传辅助图。</p>
+        <p id="aboutAigcP" data-i18n="ui.about.aigcP">核心玩法、100 道原创关卡（80 道主线 + 20 道秘星隐藏关）、循环配乐与音效，以及棋盘地砖、机关和界面控件等主要资产由我们原创制作。经 AI 辅助生成并已合规登记的包括：封面主视觉、手绘场景远景底图、星图羊皮纸底图、风格化角色精灵与头像，以及商店宣传辅助图。</p>
       </section>
       <section class="about-motion-section" id="aboutMotionSection">
         <h4 data-i18n="ui.motion.sectionTitle">动效与无障碍</h4>

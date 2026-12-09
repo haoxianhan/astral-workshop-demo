@@ -12,6 +12,10 @@ export const catalog = Object.freeze({
       "zhTW": "繁體中文",
       "en": "English",
       "ja": "日本語",
+      "shortZhCN": "简",
+      "shortZhTW": "繁",
+      "shortEn": "EN",
+      "shortJa": "日",
       "hint": "選擇遊戲語言。設定僅儲存在本機。"
     },
     "gamepad": {
@@ -50,7 +54,7 @@ export const catalog = Object.freeze({
       "statusTitle": "關卡狀態",
       "steps": "步數",
       "bestStars": "最佳星級",
-      "undo": "撤銷",
+      "undo": "可回退",
       "hint": "提示",
       "hintAria": "打開提示",
       "mute": "音量",
@@ -81,7 +85,9 @@ export const catalog = Object.freeze({
       "bestStarsTitlePlain": "最佳 {n} 星",
       "unclearedAlt": "尚未通關",
       "actionsAria": "操作",
-      "kbLegend": "方向鍵 / WASD 移動 · Z 復原 · 長按 R 重設 · H 提示 · 空白鍵 等潮 · E 鏡面 · M 靜音"
+      "kbLegend": "方向鍵 / WASD 移動 · Z 復原 · 長按 R 重設 · H 提示 · 空白鍵 等潮 · E 鏡面 · M 靜音",
+      "kbLegendSwap": "方向鍵 / WASD 移動 · Tab 交燈 · Z 復原 · 長按 R 重設 · H 提示 · 空白鍵 等潮 · E 鏡面 · M 靜音",
+      "resetShort": "長按重設本關"
     },
     "win": {
       "aligned": "星圖對齊",
@@ -122,7 +128,7 @@ export const catalog = Object.freeze({
       "badge2": "二",
       "badge3": "三",
       "nextBeat": "再看下一拍",
-      "foot": "使用提示通關會在星圖記為「提示通關」；無提示再通關可升級為「獨立通關」。"
+      "foot": "只看第 1 層「機制啟發」不降星，也不記為提示通關。展開第 2 層或第 3 層才記為提示通關；無提示再通關可升級為獨立通關。"
     },
     "chart": {
       "title": "星座星圖",
@@ -133,9 +139,11 @@ export const catalog = Object.freeze({
       "legendSolo": "✦ 獨立通關",
       "legendSoloTitle": "獨立通關：未使用提示",
       "legendHinted": "✧ 提示通關",
-      "legendHintedTitle": "提示通關：使用過提示",
+      "legendHintedTitle": "提示通關：展開過第 2 層或第 3 層。只看第 1 層不記為提示通關。",
       "legendStars": "★ 最優步",
       "legendStarsTitle": "步數星級",
+      "demoOrderNote": "本 Demo 星序 01–15，按北、東、南、西、接縫的遊玩順序編號。",
+      "demoOrderMark": "本 Demo 星序 {n}/{total}",
       "previewHidden": "預覽秘星",
       "daily": "每日星盤",
       "editor": "工坊編輯",
@@ -325,6 +333,8 @@ export const catalog = Object.freeze({
       "versionH": "版本與執行方式",
       "versionP": "目前版本 v0.1.0。本作為純離線單機益智遊戲，無需連網即可遊玩；無內購項目、無廣告、無體力限制。",
       "versionPortal": "目前版本 v0.1.0。包含 100 道純規則原創解謎關卡，由網頁平台可選廣告支援免費遊玩。",
+      "demoVersionP": "目前版本 v0.1.0。本 Demo 含 15 關。純離線單機，無需連網即可遊玩；無內購項目、無廣告、無體力限制。",
+      "demoVersionPortal": "目前版本 v0.1.0。本 Demo 含 15 關，由網頁平台可選廣告支援免費遊玩。",
       "privacyH": "隱私說明",
       "privacyP": "本遊戲不連網、不接入第三方廣告或統計 SDK，不收集、不上傳任何個人資料或裝置識別碼。關卡進度、靜音與背景樂/音效音量偏好、以及隱私確認狀態僅儲存在您的裝置上，解除安裝或清除應用程式資料即可刪除。",
       "privacyPortal": "關卡進度與音量偏好儲存在瀏覽器本機；網頁平台廣告展示與隱私同意由所在遊戲平台統一管理。",
@@ -344,6 +354,8 @@ export const catalog = Object.freeze({
       "diagSummary": "純文字摘要預覽（可摺疊）",
       "aigcH": "原創與 AIGC 披露",
       "aigcP": "核心玩法、100 道原創關卡（80 道主線 + 20 道秘星隱藏關）、循環配樂與音效，以及棋盤地磚、機關和介面控制項等主要資產由我們原創製作。經 AI 輔助產生並已合規登記的包括：封面主視覺、手繪場景遠景底圖、星圖羊皮紙底圖、風格化角色精靈與頭像，以及商店宣傳輔助圖。",
+      "demoLevels": "本 Demo 含 15 關",
+      "demoAigcP": "本 Demo 含 15 關。核心玩法、循環配樂與音效，以及棋盤地磚、機關和介面控制項等主要資產由我們原創製作。經 AI 輔助產生並已合規登記的包括：封面主視覺、手繪場景遠景底圖、星圖羊皮紙底圖、風格化角色精靈與頭像，以及商店宣傳輔助圖。",
       "close": "關閉",
       "langH": "語言"
     },
@@ -486,6 +498,7 @@ export const catalog = Object.freeze({
     "coach": {
       "swipe": "在棋盤上用手指滑動來走一步：向上是北，向下是南，向左是西，向右是東。輕輕點按，或很短的拖動，不會移動。然後把眼前的星箱推開，自己站上燈臺。",
       "desktop": "用方向鍵 / WASD（或直接點擊棋盤）走一步，Z 復原，長按 R 重設，H 開啟提示。把眼前的星箱推開，自己站上燈臺。",
+      "north03Pull": "先推不動。站到箱前、背對箱子，再朝離開箱子的方向走一步即可牽拉。方向鍵或 WASD 同樣生效。",
       "dismiss": "知道了"
     },
     "save": {
@@ -498,6 +511,7 @@ export const catalog = Object.freeze({
       "reset": "重設全部進度",
       "resetTitle": "確認重設進度？",
       "resetBody": "將清除 100 關進度、星級、手記成就、每日連勝與部分偏好。語言設定會保留。此操作無法復原。",
+      "demoResetBody": "將清除本 Demo 的 15 關進度、星級、手記成就與部分偏好。語言設定會保留。此操作無法復原。",
       "resetConfirm": "確認重設",
       "resetCancel": "再想想",
       "codeTitle": "存檔短碼",
@@ -684,8 +698,8 @@ export const catalog = Object.freeze({
   },
   "ending": {
     "title": "星盤復明",
-    "lead": "四頁星圖重新攤開。星盤閣的燈，一夜都沒再滅。",
-    "body": "阿澄放下暖銅星燈，素鈴的鈴收回銀線，霓兒的星紗也安靜下來。失序的天文工坊，又聽見自己的心跳。"
+    "lead": "星頁接縫上那一回乘潮喚鏡，把折開的兩頁又對上了。",
+    "body": "漂到鏡子認得到的格子，再喚一聲。那一回跨界之後，四頁星圖重新攤開。阿澄放下暖銅星燈，素鈴的鈴收回銀線，霓兒的星紗也安靜下來。星盤閣的燈，一夜都沒再滅。"
   },
   "lore": {
     "cheng": {
@@ -1018,6 +1032,23 @@ export const catalog = Object.freeze({
     "compliance": "（完全匿名 · 僅在你主動點選複製時產生 · 不自動上傳）",
     "levelLine": "{id}: {status} · 模式={mode} · 最優步={best} · 星={stars} · 提示峰值={hints}",
     "domainLine": "分域 {domain}: {cleared}/{total}（獨立 {solo} · 提示 {hinted}）"
+  },
+  "insights": {
+    "north_01": "推開星箱再站上燈台",
+    "north_03": "站到前面，輕輕牽回",
+    "north_04": "鄰座眨眼，不必繞路",
+    "east_01": "喚一聲，人到對岸",
+    "east_03": "鏡子推到位再喚",
+    "east_07": "銀影走另一邊",
+    "south_01": "踏上荷葉，水會送你",
+    "south_04": "對齊時換到另一葉",
+    "south_05": "先下船，交燈請她再坐",
+    "west_01": "黃日照門，門就開了",
+    "west_03": "橙光裡可以越水",
+    "west_05": "交燈讓路，同光兩躍",
+    "hxm_01": "過鏡再牽回折痕",
+    "fusion_m2_01": "乘潮上岸，再請開星箱",
+    "fusion_m2_03": "乘潮到格，再喚一聲"
   },
   "levels": {
     "north_01": {
@@ -1359,7 +1390,8 @@ export const catalog = Object.freeze({
     "west_05": {
       "title": "同光兩躍",
       "speaker": "阿澄",
-      "whisper": "這根光柱要讓給後來的人。我先過，再讓路。",
+      "whisper": "兩人共用這一根橙光。先交燈，讓該過的人走；我先過，再把燈交給後來的人。",
+      "whisperDesktop": "兩人共用這一根橙光。按 Tab 交燈：我先過，再把燈交給後來的人。",
       "speakerId": "cheng"
     },
     "west_06": {

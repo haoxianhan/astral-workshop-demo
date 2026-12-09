@@ -200,7 +200,7 @@ export const Narrative = (() => {
     west_02: { title: "一光两门", speaker: "阿澄", whisper: "同一缕日光，要照亮两道门才过得去。" },
     west_03: { title: "橙光越水", speaker: "霓儿", whisper: "走进橙菱形的光里，可以越过没有桥的水。" },
     west_04: { title: "跃水入门", speaker: "阿澄", whisper: "先借橙光越水，再让黄日把虹门打开。" },
-    west_05: { title: "同光两跃", speaker: "阿澄", whisper: "这根光柱要让给后来的人。我先过，再让路。" },
+    west_05: { title: "同光两跃", speaker: "阿澄", whisper: "两人共用这一根橙光。先交灯，让该过的人走；我先过，再把灯交给后来的人。" },
     west_06: { title: "紫星一闪", speaker: "霓儿", whisper: "踏进紫星的光，整条路会一下子送到头。" },
     west_07: { title: "越渠双门", speaker: "阿澄", whisper: "先借橙光越水，再让同一缕黄日连开两道门。" },
     west_08: { title: "跃渠长廊", speaker: "阿澄", whisper: "越水开门之后，东边还有一段要慢慢走完的长廊。" },

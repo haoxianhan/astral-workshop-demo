@@ -323,6 +323,33 @@ html[lang^="ja"] #btnHint .wood-seal-glyph {
   background: #f0c99a;
 }
 .splash[hidden] { display: none !important; }
+.splash-lang {
+  position: absolute;
+  z-index: 4;
+  top: max(0.7rem, var(--sat));
+  left: max(0.7rem, var(--sal));
+  display: flex;
+  gap: 0.28rem;
+}
+.splash-lang-btn {
+  min-width: 2.4rem;
+  min-height: 2rem;
+  padding: 0.18rem 0.45rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(110, 74, 34, 0.55);
+  background: rgba(255, 246, 220, 0.88);
+  color: #4a3420;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.splash-lang-btn.is-active {
+  background: rgba(232, 201, 138, 0.95);
+  border-color: #6e4a22;
+  box-shadow: inset 0 0 0 1px rgba(110, 74, 34, 0.35);
+}
 .splash-sky { position: absolute; inset: 0; overflow: hidden; }
 .splash-cover-img {
   position: absolute; inset: 0; width: 100%; height: 100%;
@@ -474,7 +501,8 @@ body.chart-open #microHint,
 body.chart-open #narrativeBubble,
 body.hint-open .hud-bottom,
 body.hint-open #microHint,
-body.hint-open #narrativeBubble {
+body.hint-open #narrativeBubble,
+body.shell-covered .hud-bottom {
   visibility: hidden !important;
   pointer-events: none !important;
 }
@@ -539,20 +567,21 @@ body.hint-open #narrativeBubble {
   height: 100%;
   display: grid;
   place-items: center;
-  /* Tighter than M5 so the floating island fills more of the safe band */
   padding:
-    calc(max(0.4rem, var(--sat)) + 96px)
-    max(0.45rem, var(--sar))
-    calc(max(0.4rem, var(--sab)) + 68px)
-    max(0.45rem, var(--sal));
+    max(0.35rem, var(--sat))
+    max(0.35rem, var(--sar))
+    max(0.35rem, var(--sab))
+    max(0.35rem, var(--sal));
   overflow: hidden;
 }
 .board-stage {
-  position: relative;
+  position: absolute;
+  left: 0;
+  top: 0;
   display: grid;
   place-items: center;
-  max-width: 100%;
-  max-height: 100%;
+  max-width: none;
+  max-height: none;
   background: transparent;
   padding: 0;
   border: none;
@@ -563,13 +592,14 @@ body.hint-open #narrativeBubble {
 #board,
 .board-island {
   display: block;
-  max-width: 100%;
-  max-height: 100%;
+  max-width: none;
+  max-height: none;
   border: none;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
   -webkit-box-shadow: none;
+  filter: drop-shadow(0 16px 12px rgba(74, 56, 40, 0.32));
 }
 
 /* App Product locked UX: ONE unified top parchment bubble (portrait + 1 line). */
@@ -730,6 +760,17 @@ body.chart-open .banner.show,
   display: grid; place-items: center;
   background: var(--overlay-scrim);
 }
+@media (min-width: 1100px) {
+  .win-overlay {
+    background: rgba(46, 36, 28, 0.72);
+  }
+  .win-card.parchment-page {
+    background-color: #f6eedb;
+    background-image:
+      linear-gradient(180deg, rgba(246, 238, 219, 0.98), rgba(240, 223, 180, 0.97)),
+      url("./assets/m6-storybook/ui_panel_parchment.png");
+  }
+}
 .win-overlay[hidden] { display: none !important; }
 .win-card {
   text-align: center;
@@ -753,6 +794,11 @@ body.chart-open .banner.show,
   text-shadow: 0 1px 0 var(--ink-stroke);
   animation: winTwinkle 1.2s ease-in-out infinite;
   font-family: var(--font-display);
+}
+.win-stars.is-gold { color: var(--gilt-brass); }
+.win-stars.is-soft {
+  color: #3D6B6C;
+  text-shadow: none;
 }
 .win-star-meta {
   margin: 0.15rem 0 0.35rem !important;
@@ -1330,6 +1376,13 @@ body.replay-active #hintDrawer { display: none !important; }
 }
 .chart-legend-item.solo { color: var(--copper-deep); border-color: rgba(212, 161, 67, 0.55); }
 .chart-legend-item.hinted { color: #3D6B6C; border-color: rgba(111, 169, 165, 0.55); }
+.chart-demo-order {
+  margin: 0.2rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+.chart-demo-order[hidden] { display: none !important; }
 .star-btn.recommended .star-sprite {
   filter:
     drop-shadow(0 0 8px rgba(212, 160, 74, 0.75))
@@ -1423,13 +1476,16 @@ body.replay-active #hintDrawer { display: none !important; }
 .glass-capsule, .glass-icon, .splash-cta, .splash-pill { }
 
 .swipe-coach {
-  position: relative;
-  z-index: 6;
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  top: calc(var(--sat) + 62px);
+  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 0.35rem;
-  margin: 0.35rem auto 0;
+  margin: 0;
   width: min(92vw, 440px);
   padding: 0.55rem 0.7rem 0.6rem;
   pointer-events: auto;
@@ -1567,6 +1623,57 @@ body.replay-active #hintDrawer { display: none !important; }
   display: block;
 }
 body.chart-open #hintDrawer { display: none !important; }
+@media (min-width: 1100px) and (min-height: 640px) {
+  body.hint-open .board-wrap {
+    padding-right: calc(min(400px, 36vw) + 0.75rem);
+  }
+  body.hint-open .hud-top {
+    right: calc(min(400px, 36vw) + 0.45rem);
+  }
+  body.hint-open .hud-bottom {
+    right: min(400px, 36vw);
+    visibility: visible !important;
+  }
+  body.shell-covered .hud-bottom,
+  body.shell-covered.hint-open .hud-bottom {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  body.hint-open #narrativeBubble,
+  body.hint-open #microHint {
+    visibility: visible !important;
+  }
+  body.hint-open #hintDrawer.hint-drawer {
+    inset: auto;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: min(400px, 36vw);
+    align-items: stretch;
+    justify-content: stretch;
+    padding: max(0.65rem, var(--sat)) max(0.55rem, var(--sar)) max(0.7rem, var(--sab)) 0.4rem;
+    background: transparent;
+    pointer-events: none;
+  }
+  body.hint-open #hintDrawer .hint-drawer-panel {
+    width: 100%;
+    max-height: 100%;
+    height: 100%;
+    pointer-events: auto;
+    border-radius: 12px 0 0 12px;
+  }
+  body.hint-open #hintDrawer.overlay-motion .hint-drawer-panel {
+    transform: translateX(18px);
+    transform-origin: center right;
+  }
+  body.hint-open #hintDrawer.overlay-motion.overlay-shown .hint-drawer-panel {
+    transform: translateX(0);
+  }
+  body.hint-open #hintDrawer.overlay-motion.overlay-exit .hint-drawer-panel {
+    transform: translateX(18px);
+  }
+}
 @media (max-height: 520px) {
   .hint-drawer {
     align-items: center;
@@ -2001,8 +2108,13 @@ body.editor-open #hintDrawer { display: none !important; }
   height: 100%;
   overflow: hidden;
   border-radius: 12px;
-  border: 1.5px solid rgba(74, 56, 40, 0.35);
-  background: rgba(246, 238, 219, 0.28);
+  border: 1.5px solid rgba(140, 98, 38, 0.62);
+  box-shadow:
+    inset 0 0 0 4px rgba(246, 238, 219, 0.55),
+    inset 0 0 0 5px rgba(212, 161, 67, 0.55);
+  /* Opaque parchment dial. The old 28% wash let the live board read through the chart. */
+  background:
+    radial-gradient(circle at 50% 46%, rgba(255, 249, 232, 0.98) 0%, rgba(246, 236, 210, 0.97) 58%, rgba(226, 204, 162, 0.99) 100%);
 }
 .prologue-art,
 .ceremony-art,
@@ -2157,6 +2269,56 @@ body.editor-open #hintDrawer { display: none !important; }
   stroke: #8C6226;
   animation: ceremony-node-pop 0.55s ease-out both;
 }
+.ceremony-svg .c-frame {
+  fill: #F6EEDB;
+  stroke: rgba(74, 56, 40, 0.72);
+  stroke-width: 0.7;
+}
+.ceremony-svg .c-frame-inner {
+  fill: none;
+  stroke: rgba(212, 161, 67, 0.78);
+  stroke-width: 0.35;
+}
+.ceremony-svg .c-ring {
+  fill: none;
+  stroke: rgba(74, 56, 40, 0.4);
+  stroke-width: 0.35;
+}
+.ceremony-svg .c-ring-inner {
+  stroke: rgba(140, 98, 38, 0.55);
+  stroke-dasharray: 1.1 1.5;
+}
+.ceremony-svg .c-tick {
+  stroke: rgba(74, 56, 40, 0.48);
+  stroke-width: 0.28;
+}
+.ceremony-svg .c-tick-major {
+  stroke: #8C6226;
+  stroke-width: 0.48;
+}
+.ceremony-svg .c-edge-glow {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.ceremony-svg .c-edge-glow.lit {
+  stroke: rgba(245, 222, 158, 0.78);
+}
+.ceremony-svg .c-node-halo {
+  fill: rgba(245, 222, 158, 0);
+  stroke: none;
+}
+.ceremony-svg .c-node-halo.lit {
+  fill: rgba(245, 222, 158, 0.62);
+  stroke: rgba(212, 161, 67, 0.55);
+  stroke-width: 0.35;
+}
+.ceremony-svg .c-corner {
+  fill: #D4A143;
+  stroke: #4A3828;
+  stroke-width: 0.25;
+}
 @keyframes ceremony-edge-draw {
   from { stroke-dasharray: 120; stroke-dashoffset: 120; opacity: 0.2; }
   to { stroke-dasharray: 120; stroke-dashoffset: 0; opacity: 1; }
@@ -2266,6 +2428,8 @@ body.editor-open #hintDrawer { display: none !important; }
 .codex-tabs.zone-tabs {
   flex: 0 0 auto;
   margin: 0;
+  flex-wrap: wrap;
+  overflow: visible;
 }
 .codex-tabs.zone-tabs button {
   border: 1.5px solid #4A3828;
@@ -2275,9 +2439,16 @@ body.editor-open #hintDrawer { display: none !important; }
     #F6EEDB;
   font-family: var(--font-display, "Noto Serif SC", "Source Han Serif SC", serif);
   font-size: 0.78rem;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   border-radius: 999px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  height: auto;
+  line-height: 1.25;
+  flex: 1 1 6.5rem;
+  min-width: 5.5rem;
 }
 .codex-tabs.zone-tabs button.active {
   background: linear-gradient(180deg, #ffe9b8, #efc878 55%, #e2b659);

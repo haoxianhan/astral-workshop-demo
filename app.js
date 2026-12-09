@@ -162,19 +162,38 @@ import {
     },
   });
 
-  function isDesktopPointer() {
+  function isPrimaryTouch() {
     try {
       if (typeof matchMedia !== "function") return false;
-      if (matchMedia("(pointer: coarse) and (hover: none)").matches) return false;
-      return matchMedia("(any-pointer: fine)").matches || (typeof window !== "undefined" && window.innerWidth >= 760);
+      if (matchMedia("(pointer: coarse)").matches) return true;
+      const touches = typeof navigator !== "undefined" ? navigator.maxTouchPoints : 0;
+      if (touches > 0 && matchMedia("(hover: none)").matches && !matchMedia("(pointer: fine)").matches) return true;
+      if (!matchMedia("(any-pointer: fine)").matches && typeof window !== "undefined" && window.innerWidth < 760) return true;
+      return false;
     } catch (_) {
       return false;
     }
   }
 
+  function isDesktopPointer() {
+    return !isPrimaryTouch();
+  }
+
+  function north01GuideKey() {
+    return isPrimaryTouch() ? "ui.coach.swipe" : "ui.coach.desktop";
+  }
+
+  function deviceWhisper(levelId, whisper) {
+    if (levelId === "west_05" && !isPrimaryTouch() && I18n.has("levels.west_05.whisperDesktop")) {
+      return I18n.t("levels.west_05.whisperDesktop");
+    }
+    return whisper;
+  }
+
   function firstHint(levelId) {
-    if (levelId === "north_01" && isDesktopPointer() && I18n.has("ui.firstHints.north_01_desktop")) {
-      return I18n.t("ui.firstHints.north_01_desktop");
+    if (levelId === "north_01") {
+      const key = isPrimaryTouch() ? "ui.firstHints.north_01" : "ui.firstHints.north_01_desktop";
+      if (I18n.has(key)) return I18n.t(key);
     }
     const key = `ui.firstHints.${levelId}`;
     if (I18n.has(key)) return I18n.t(key);
@@ -547,6 +566,11 @@ import {
   let queuedPoem = null;
   let swipeCoachDismissed = false;
   let stepCount = 0;
+  let moveBuffer = null;
+  let moveLockGen = 0;
+  let moveLockArmed = false;
+  const appliedMoves = [];
+  let pullCoachShown = false;
   let hintActive = false;
   let splashDismissed = false;
   let coverWarmupDone = false;
@@ -699,6 +723,7 @@ import {
   }
 
   const $ = (sel) => document.querySelector(sel);
+  bootFirstFrame();
   const canvas = $("#board");
   const ctx = canvas.getContext("2d");
   const terrainLayer = document.createElement("canvas");
@@ -851,9 +876,7 @@ import {
     const poetic = Narrative.levelTitle(id);
     if (poetic && poetic !== id) {
       const sector = Narrative.sectorIdFromLevel(id);
-      const worldName = sector === "hidden"
-        ? Narrative.localizeWorld("hidden").name
-        : Narrative.worldCopy(world).name;
+      const worldName = Narrative.worldCopy(sector === "hidden" ? "hidden" : sector).name;
       return formatDomainPiece(worldName, poetic);
     }
     for (const g of CAMPAIGN_GROUPS) {
@@ -874,6 +897,17 @@ import {
       seam: () => I18n.t("ui.chart.seamShort", null, "缝"),
       hidden: () => I18n.t("ui.chart.hiddenShort", null, "秘"),
     };
+    if (IS_CURATED_DEMO) {
+      const flat = LEVEL_IDS.indexOf(id);
+      if (flat >= 0) {
+        let zone = "";
+        for (const g of CAMPAIGN_GROUPS) {
+          if (g.ids.indexOf(id) >= 0) { zone = g.id; break; }
+        }
+        const prefix = (zone && SHORT[zone] && SHORT[zone]()) || "";
+        return (prefix ? prefix + "·" : "") + String(flat + 1).padStart(2, "0");
+      }
+    }
     for (const g of CAMPAIGN_GROUPS) {
       const idx = g.ids.indexOf(id);
       if (idx >= 0) {
@@ -1012,19 +1046,71 @@ import {
         if (el) el.hidden = true;
       });
     }
-    if (!PortalSDK.isPortal()) return;
-    document.body.classList.add("portal-mode");
-    document.body.dataset.portal = PortalSDK.getPlatform();
-    const ageBtn = $("#btnAgeBadge");
-    if (ageBtn) ageBtn.hidden = true;
-    const privWrap = $("#privacyPolicyLinkWrap");
-    if (privWrap) privWrap.hidden = true;
-    if (PortalSDK.hasAds()) {
-      const verP = $("#aboutVersionP");
-      if (verP) verP.setAttribute("data-i18n", "ui.about.versionPortal");
-      const privP = $("#aboutPrivacyP");
-      if (privP) privP.setAttribute("data-i18n", "ui.about.privacyPortal");
-      I18n.applyDom(document);
+    if (PortalSDK.isPortal()) {
+      document.body.classList.add("portal-mode");
+      document.body.dataset.portal = PortalSDK.getPlatform();
+      const ageBtn = $("#btnAgeBadge");
+      if (ageBtn) ageBtn.hidden = true;
+      const privWrap = $("#privacyPolicyLinkWrap");
+      if (privWrap) privWrap.hidden = true;
+      if (PortalSDK.hasAds()) {
+        const verP = $("#aboutVersionP");
+        if (verP) verP.setAttribute("data-i18n", "ui.about.versionPortal");
+        const privP = $("#aboutPrivacyP");
+        if (privP) privP.setAttribute("data-i18n", "ui.about.privacyPortal");
+      }
+    }
+    applyDemoAboutCopy();
+    if (IS_CURATED_DEMO || (PortalSDK.isPortal() && PortalSDK.hasAds())) I18n.applyDom(document);
+  }
+
+  function applyDemoAboutCopy() {
+    const note = document.getElementById("aboutDemoLevels");
+    const aigc = document.getElementById("aboutAigcP");
+    const ver = document.getElementById("aboutVersionP");
+    const resetBody = document.getElementById("saveResetBody");
+    const chartNote = document.getElementById("chartDemoOrder");
+    if (!IS_CURATED_DEMO) {
+      if (note) note.hidden = true;
+      if (chartNote) chartNote.hidden = true;
+      document.documentElement.classList.remove("astral-curated-demo");
+      return;
+    }
+    document.documentElement.classList.add("astral-curated-demo");
+    if (note) {
+      note.hidden = false;
+      note.setAttribute("data-i18n", "ui.about.demoLevels");
+    }
+    if (aigc) aigc.setAttribute("data-i18n", "ui.about.demoAigcP");
+    if (ver) {
+      ver.setAttribute("data-i18n", PortalSDK.hasAds() ? "ui.about.demoVersionPortal" : "ui.about.demoVersionP");
+    }
+    if (resetBody) resetBody.setAttribute("data-i18n", "ui.save.demoResetBody");
+    if (chartNote) {
+      chartNote.hidden = false;
+      chartNote.setAttribute("data-i18n", "ui.chart.demoOrderNote");
+    }
+  }
+
+  function bindLocaleButtons() {
+    document.querySelectorAll(".locale-btn[data-locale]").forEach((btn) => {
+      if (btn.dataset.q2Bound === "1") return;
+      btn.dataset.q2Bound = "1";
+      btn.addEventListener("click", () => setAppLocale(btn.getAttribute("data-locale")));
+    });
+  }
+
+  function bootFirstFrame() {
+    try {
+      if (window.__astralBootLocale) window.__astralBootLocale();
+      applyPortalChrome();
+      I18n.init({ portalMode: PortalSDK.isPortal() });
+      syncLocaleButtons();
+      bindLocaleButtons();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      document.documentElement.setAttribute("data-astral-boot", "ready");
     }
   }
 
@@ -1249,38 +1335,65 @@ import {
     if (!svg) return;
     const ids = DOMAIN_MAP[domainId] || [];
     const pts = ceremonyLayoutPoints(Math.max(ids.length, 3));
+    const frame =
+      '<rect class="c-frame" x="3.5" y="3.5" width="93" height="93" rx="5" />' +
+      '<rect class="c-frame-inner" x="6.4" y="6.4" width="87.2" height="87.2" rx="3.5" />' +
+      '<circle class="c-ring" cx="50" cy="50" r="40" />' +
+      '<circle class="c-ring c-ring-inner" cx="50" cy="50" r="27" />';
+    let ticks = "";
+    for (let i = 0; i < 24; i++) {
+      const ang = (i / 24) * Math.PI * 2 - Math.PI / 2;
+      const inner = i % 6 === 0 ? 36.2 : 38.1;
+      const outer = 41.5;
+      const major = i % 6 === 0 ? " c-tick-major" : "";
+      ticks += '<line class="c-tick' + major + '" x1="' + (50 + Math.cos(ang) * inner).toFixed(2) +
+        '" y1="' + (50 + Math.sin(ang) * inner).toFixed(2) +
+        '" x2="' + (50 + Math.cos(ang) * outer).toFixed(2) +
+        '" y2="' + (50 + Math.sin(ang) * outer).toFixed(2) + '" />';
+    }
     let edges = "";
+    let glows = "";
     for (let i = 0; i < pts.length - 1; i++) {
       const a = pts[i];
       const b = pts[i + 1];
-      edges += '<line class="c-edge" data-i="' + i + '" x1="' + a[0] + '" y1="' + a[1] +
-        '" x2="' + b[0] + '" y2="' + b[1] + '" />';
+      const attrs = ' data-i="' + i + '" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"';
+      glows += '<line class="c-edge-glow"' + attrs + " />";
+      edges += '<line class="c-edge"' + attrs + " />";
     }
     let nodes = "";
     pts.forEach((p, i) => {
-      nodes += '<circle class="c-node" data-i="' + i + '" cx="' + p[0] + '" cy="' + p[1] + '" r="2.4" />';
+      nodes += '<circle class="c-node-halo" data-i="' + i + '" cx="' + p[0] + '" cy="' + p[1] + '" r="4.8" />';
+      nodes += '<circle class="c-node" data-i="' + i + '" cx="' + p[0] + '" cy="' + p[1] + '" r="2.15" />';
     });
-    svg.innerHTML = edges + nodes;
+    const corners = [[9, 9], [91, 9], [9, 91], [91, 91]].map(([x, y]) =>
+      '<circle class="c-corner" cx="' + x + '" cy="' + y + '" r="1.15" />').join("");
+    svg.innerHTML = frame + ticks + glows + edges + nodes + corners;
     if (ceremonyAnimTimer) {
       clearTimeout(ceremonyAnimTimer);
       ceremonyAnimTimer = 0;
     }
+    const lightPair = (node, edge) => {
+      if (node) node.classList.add("lit");
+      if (edge) edge.classList.add("lit");
+    };
     if (!animate) {
-      svg.querySelectorAll(".c-edge, .c-node").forEach((el) => el.classList.add("lit"));
+      svg.querySelectorAll(".c-edge, .c-node, .c-edge-glow, .c-node-halo").forEach((el) => el.classList.add("lit"));
       return;
     }
     const edgeNodes = [...svg.querySelectorAll(".c-edge")];
+    const glowNodes = [...svg.querySelectorAll(".c-edge-glow")];
     const nodeNodes = [...svg.querySelectorAll(".c-node")];
+    const haloNodes = [...svg.querySelectorAll(".c-node-halo")];
     let step = 0;
     const tick = () => {
       if (step < nodeNodes.length) {
-        nodeNodes[step].classList.add("lit");
-        if (step > 0 && edgeNodes[step - 1]) edgeNodes[step - 1].classList.add("lit");
+        lightPair(nodeNodes[step], null);
+        lightPair(haloNodes[step], null);
+        if (step > 0) lightPair(edgeNodes[step - 1], glowNodes[step - 1]);
         step += 1;
         ceremonyAnimTimer = setTimeout(tick, 180);
       } else if (edgeNodes.length && step === nodeNodes.length) {
-        // light final edge if any leftover
-        edgeNodes.forEach((e) => e.classList.add("lit"));
+        edgeNodes.forEach((el, i) => lightPair(el, glowNodes[i]));
       }
     };
     tick();
@@ -1428,9 +1541,10 @@ import {
     }
     if (meta) {
       const seenDomains = Object.keys(narrativeFlags.ceremonies || {}).filter((k) => narrativeFlags.ceremonies[k]);
+      const seenNames = seenDomains.map((id) => campaignLabel(id));
       meta.textContent =
         (narrativeFlags.prologueSeen ? I18n.t("ui.codex.prologueReady") : I18n.t("ui.codex.prologuePending")) +
-        " " + I18n.t("ui.codex.domainsSeen", { list: seenDomains.length ? seenDomains.join("、") : I18n.t("ui.codex.domainsNone") }) +
+        " " + I18n.t("ui.codex.domainsSeen", { list: seenNames.length ? seenNames.join(I18n.getLocale() === "en" ? ", " : "、") : I18n.t("ui.codex.domainsNone") }) +
         " " +
         (narrativeFlags.endingSeen || domainComplete(loadProgress(), BASE_LEVEL_IDS)
           ? I18n.t("ui.codex.endingReady")
@@ -1514,16 +1628,87 @@ import {
     return true;
   }
 
+  const SHELL_COVER_IDS = ["prologue", "codex", "about", "starChart", "ceremony", "ending"];
+
+  function shellOverlayCovering(el) {
+    if (!el) return false;
+    const phase = el.dataset.overlayPhase || "";
+    if (phase === "enter" || phase === "shown" || phase === "exit") return true;
+    if (phase === "hidden") return false;
+    return el.classList.contains("open");
+  }
+
+  function syncShellCovered() {
+    const covered = SHELL_COVER_IDS.some((id) => shellOverlayCovering(document.getElementById(id)));
+    const prev = document.body.classList.contains("shell-covered");
+    document.body.classList.toggle("shell-covered", covered);
+    const dock = document.querySelector(".hud-bottom");
+    if (dock) dock.inert = covered;
+    if (prev !== covered && state) {
+      fitCamera();
+      wakeBoard("ui");
+      draw();
+    }
+  }
+
+  function syncAriaHiddenInert() {
+    document.querySelectorAll("[data-aria-hidden-inert='1']").forEach((el) => {
+      if (!(el instanceof HTMLElement)) return;
+      if (el.getAttribute("aria-hidden") === "true") return;
+      el.inert = false;
+      delete el.dataset.ariaHiddenInert;
+    });
+    document.querySelectorAll("[aria-hidden='true']").forEach((el) => {
+      if (!(el instanceof HTMLElement)) return;
+      if (el === document.body || el === document.documentElement) return;
+      if (!el.querySelector("button, a[href], input, select, textarea, [tabindex]:not([tabindex='-1'])")) return;
+      el.inert = true;
+      el.dataset.ariaHiddenInert = "1";
+    });
+  }
+
+  function bindHiddenInert() {
+    if (bindHiddenInert.done || typeof MutationObserver !== "function") {
+      syncShellCovered();
+      syncAriaHiddenInert();
+      return;
+    }
+    bindHiddenInert.done = true;
+    const obs = new MutationObserver(() => {
+      syncShellCovered();
+      syncAriaHiddenInert();
+    });
+    obs.observe(document.body, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["aria-hidden", "hidden", "data-overlay-phase"],
+    });
+    syncShellCovered();
+    syncAriaHiddenInert();
+  }
+
   function presentOverlay(el, mode) {
     if (!el) return "missing";
-    return overlayMotion.open(el, { mode: mode || "class" });
+    cancelMoveLock();
+    const result = overlayMotion.open(el, { mode: mode || "class" });
+    syncShellCovered();
+    syncAriaHiddenInert();
+    return result;
   }
 
   function dismissOverlay(el, mode) {
     if (!el) return "missing";
     return overlayMotion.close(el, {
       mode: mode || "class",
-      onExitStart: () => deactivateDialogFocus(el),
+      onExitStart: () => {
+        deactivateDialogFocus(el);
+        syncShellCovered();
+        syncAriaHiddenInert();
+      },
+      onHidden: () => {
+        syncShellCovered();
+        syncAriaHiddenInert();
+      },
     });
   }
 
@@ -1923,6 +2108,7 @@ import {
     } else {
       el.classList.remove("chart-safe");
     }
+    const holdMs = opts && opts.holdMs ? opts.holdMs : (kind === "deadlock" ? 4800 : 2200);
     bannerClearTimer = setTimeout(() => {
       el.classList.remove("show");
       setTimeout(() => {
@@ -1934,7 +2120,7 @@ import {
         el.classList.remove("ok", "deadlock", "chart-safe");
       }, 240);
       bannerClearTimer = null;
-    }, kind === "deadlock" ? 4800 : 2200);
+    }, holdMs);
   }
 
   function repaintBannerForLocale() {
@@ -2102,8 +2288,18 @@ import {
       switchBtn.disabled = !multi;
       switchBtn.setAttribute("aria-disabled", multi ? "false" : "true");
     }
+    syncKbLegend();
     // Dock width may change when 切人 appears/hides — refit safe band.
     fitCamera();
+  }
+
+  function syncKbLegend() {
+    const el = $("#kbLegend");
+    if (!el) return;
+    const multi = heroCount(state) > 1;
+    const key = multi ? "ui.hud.kbLegendSwap" : "ui.hud.kbLegend";
+    el.setAttribute("data-i18n", key);
+    el.textContent = I18n.t(key);
   }
 
   function setUndoHighlight(on) {
@@ -2147,8 +2343,12 @@ import {
     const n = patch && patch.lastClearStars != null
       ? patch.lastClearStars
       : (patch && patch.stars) || StarRating.computeStars(stepCount, currentMinSteps());
+    const hinted = !!(patch && patch.clearMode === "hinted");
     if (starsEl) {
-      starsEl.textContent = StarRating.starsGlyph(n);
+      starsEl.textContent = StarRating.starsGlyph(n, hinted ? "✧" : "★");
+      starsEl.classList.toggle("is-soft", hinted);
+      starsEl.classList.toggle("is-gold", !hinted);
+      starsEl.dataset.clearMode = hinted ? "hinted" : "solo";
       starsEl.style.animation = "none";
       void starsEl.offsetWidth;
       starsEl.style.animation = "";
@@ -2162,9 +2362,17 @@ import {
     }
   }
 
+  function paintClearInsight() {
+    const title = $("#winOverlayTitle");
+    if (!title) return;
+    const key = "insights." + (currentId || "");
+    title.textContent = currentId && I18n.has(key) ? I18n.t(key) : I18n.t("ui.win.aligned");
+  }
+
   function showWin() {
     const el = $("#winOverlay");
     if (!el) return;
+    paintClearInsight();
     const wasHidden = el.hidden;
     const already = overlayLogicallyOpen(el, { mode: "hidden" });
     presentOverlay(el, "hidden");
@@ -2219,6 +2427,7 @@ import {
     syncNarrativeBubbleCover();
     syncPortalGameplay();
     wakeBoard("ui");
+    requestAnimationFrame(() => { fitCamera(); draw(); });
   }
 
   function closeHintDrawer() {
@@ -2290,13 +2499,15 @@ import {
     const fresh = t > hintMaxRevealed;
     if (fresh) {
       hintMaxRevealed = t;
-      hintsUsedThisAttempt = Math.max(hintsUsedThisAttempt, t);
+      // Layer 1 is a mechanic glance: it does not lower stars or mark a hinted clear.
+      if (t >= 2) hintsUsedThisAttempt = Math.max(hintsUsedThisAttempt, t);
       AudioFX.play("sfx_hint_chime", "ok");
     }
     refreshHintDrawer();
   }
 
   function openHintDrawer() {
+    cancelMoveLock();
     const el = $("#hintDrawer");
     if (!el) return;
     const wasOpen = overlayLogicallyOpen(el, { mode: "hidden" });
@@ -2323,6 +2534,7 @@ import {
     wakeBoard("ui");
     refreshHintDrawer();
     syncNarrativeBubbleCover();
+    requestAnimationFrame(() => { fitCamera(); wakeBoard("ui"); draw(); });
   }
 
   let baselineHeroIds = new Set();
@@ -2337,10 +2549,13 @@ import {
     hintsUsedThisAttempt = 0;
     hintMaxRevealed = 0;
     hintTier3Reveal = 0;
+    pullCoachShown = false;
     closeHintDrawer();
   }
 
   async function loadLevelFromObject(meta, { id, custom } = {}) {
+    cancelMoveLock();
+    pullCoachShown = false;
     enterChromeReady = false;
     enterNarrativeGen += 1;
     clearBanner();
@@ -2466,103 +2681,132 @@ import {
     };
   }
 
+  function overlayBoxShown(el) {
+    if (!el || el.hidden) return false;
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden") return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 1 && r.height > 1;
+  }
+
   function fitCamera() {
     if (!state) return;
     const wrap = $("#boardWrap");
     if (!wrap) return;
     const { fullW, fullH } = boardMetrics();
-    const cs = getComputedStyle(wrap);
-    const padTop = parseFloat(cs.paddingTop) || 0;
-    const padBottom = parseFloat(cs.paddingBottom) || 0;
-    const padLeft = parseFloat(cs.paddingLeft) || 0;
-    const padRight = parseFloat(cs.paddingRight) || 0;
     const wrapRect = wrap.getBoundingClientRect();
+    if (wrapRect.width < 40 || wrapRect.height < 40) return;
 
-    // Floating overlays (M5 HUD). QA names them hudTop / dock; DOM uses .hud-top / .hud-bottom.
-    const hud = document.querySelector(".hud-top") || $("#hudTop");
-    const hint = $("#microHint") || $("#hintBar");
+    const hud = document.querySelector(".hud-top");
     const bubble = $("#narrativeBubble");
-    const dock = document.querySelector(".hud-bottom") || document.querySelector(".dock") || $("#dock");
+    const dock = document.querySelector(".hud-bottom");
+    const coach = $("#swipeCoach");
+    const drawer = $("#hintDrawer");
+    const panel = drawer && drawer.querySelector(".hint-drawer-panel");
+    const gap = 8;
 
-    let hudBottomRel = 0;
-    if (hud) {
-      const hr = hud.getBoundingClientRect();
-      if (hr.height > 0) hudBottomRel = Math.max(0, hr.bottom - wrapRect.top);
-    }
-    let hintBottomRel = 0;
-    const hintCs = hint ? getComputedStyle(hint) : null;
-    const hintVisible = !!(
-      hint &&
-      !hint.hidden &&
-      hintCs &&
-      hintCs.display !== "none" &&
-      hintCs.visibility !== "hidden" &&
-      parseFloat(hintCs.opacity || "1") > 0.05
-    );
-    if (hintVisible) {
-      const hr = hint.getBoundingClientRect();
-      hintBottomRel = Math.max(0, hr.bottom - wrapRect.top);
-    }
-    let bubbleBottomRel = 0;
-    const bubbleCs = bubble ? getComputedStyle(bubble) : null;
-    const bubbleVisible = !!(
-      bubble &&
-      !bubble.hidden &&
-      bubbleCs &&
-      bubbleCs.display !== "none" &&
-      bubbleCs.visibility !== "hidden" &&
-      parseFloat(bubbleCs.opacity || "1") > 0.05
-    );
-    if (bubbleVisible) {
-      const br = bubble.getBoundingClientRect();
-      bubbleBottomRel = Math.max(0, br.bottom - wrapRect.top);
-    }
-    let dockOcc = 0;
-    if (dock) {
-      const dcs = getComputedStyle(dock);
-      if (dcs.display !== "none" && dcs.visibility !== "hidden") {
-        const dr = dock.getBoundingClientRect();
-        if (dr.height > 0) dockOcc = Math.max(0, wrapRect.bottom - dr.top) + 10;
-      }
-    }
+    let top = wrapRect.top + gap;
+    if (overlayBoxShown(hud)) top = Math.max(top, hud.getBoundingClientRect().bottom + gap);
+    if (overlayBoxShown(bubble)) top = Math.max(top, bubble.getBoundingClientRect().bottom + gap);
+    if (overlayBoxShown(coach)) top = Math.max(top, coach.getBoundingClientRect().bottom + gap);
 
-    const safeTop = Math.max(
-      padTop,
-      hudBottomRel + 6,
-      hintVisible ? hintBottomRel + 6 : 0,
-      bubbleVisible ? bubbleBottomRel + 6 : 0
-    );
-    const safeBottom = Math.max(padBottom, dockOcc);
-    const availW = Math.max(120, wrap.clientWidth - padLeft - padRight);
-    const availH = Math.max(120, wrap.clientHeight - safeTop - safeBottom);
+    let bottom = wrapRect.bottom - gap;
+    if (overlayBoxShown(dock)) bottom = Math.min(bottom, dock.getBoundingClientRect().top - gap);
 
-    // Island rim already provides visual margin — keep only a slim safety pad (M5-QA-1).
-    const framePad = 4;
-    cam.scale = Math.min(
-      Math.max(0.2, (availW - framePad) / fullW),
-      Math.max(0.2, (availH - framePad) / fullH),
-      1.85
-    );
+    let left = wrapRect.left + gap;
+    let right = wrapRect.right - gap;
+    const wideHint = document.body.classList.contains("hint-open")
+      && window.matchMedia("(min-width: 1100px) and (min-height: 640px)").matches;
+    const side = wideHint ? (overlayBoxShown(panel) ? panel : (overlayBoxShown(drawer) ? drawer : null)) : null;
+    if (side) right = Math.min(right, side.getBoundingClientRect().left - gap);
 
-    // Vertically center the stage inside [safeTop, clientHeight - safeBottom],
-    // not the raw wrap midpoint (CSS place-items alone follows padding box).
+    const safeW = Math.max(96, right - left);
+    const safeH = Math.max(96, bottom - top);
+    // Most of the outer wall may leave the screen. The first playable column stays fully inside.
+    // A wide hint sidebar forbids that bleed so the island never slides under the drawer.
+    const bleedX = side ? 0 : (ISLAND.left + cell * 0.85);
+    const fitW = Math.max(cell * 3, fullW - bleedX * 2);
+    let scale = Math.min(safeW / fitW, safeH / fullH);
+    if (!Number.isFinite(scale) || scale <= 0) scale = 1;
+    cam.scale = Math.max(0.35, Math.min(scale, 3.2));
+
     const stage = wrap.querySelector(".board-stage");
     if (stage) {
-      const contentH = Math.max(0, wrap.clientHeight - padTop - padBottom);
-      const contentCenterY = padTop + contentH / 2;
-      const desiredCenterY = safeTop + availH / 2;
-      const offsetY = desiredCenterY - contentCenterY;
-      stage.style.marginTop = (Math.abs(offsetY) < 0.5 ? 0 : offsetY) + "px";
-      stage.style.marginBottom = "0px";
+      const canvasW = fullW * cam.scale;
+      const canvasH = fullH * cam.scale;
+      const safeCx = (left + right) / 2;
+      const stageTop = (top - wrapRect.top) + Math.max(0, (safeH - canvasH) / 2);
+      stage.style.margin = "0px";
+      stage.style.left = (safeCx - wrapRect.left - canvasW / 2) + "px";
+      stage.style.top = stageTop + "px";
     }
   }
 
-  function apply(token, { silent, undoAnim } = {}) {
+  function isDirToken(token) {
+    return token === "N" || token === "S" || token === "E" || token === "W";
+  }
+
+  function moveAnimPending() {
+    if (still()) return false;
+    const now = performance.now();
+    let pending = false;
+    motion.forEach((m) => {
+      if (m && m.dur && now - m.t0 < m.dur) pending = true;
+    });
+    return pending;
+  }
+
+  function cancelMoveLock() {
+    moveLockGen += 1;
+    moveLockArmed = false;
+    moveBuffer = null;
+  }
+
+  function armMoveLock() {
+    if (still()) return;
+    moveLockArmed = true;
+    const gen = ++moveLockGen;
+    const tick = () => {
+      if (gen !== moveLockGen) return;
+      if (moveAnimPending()) {
+        requestAnimationFrame(tick);
+        return;
+      }
+      moveLockArmed = false;
+      const next = moveBuffer;
+      moveBuffer = null;
+      if (!next) return;
+      if (state && (state.won || state.failed)) return;
+      if (isBlockingOverlayOpen()) return;
+      apply(next, { fromBuffer: true });
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function requestMove(token) {
+    if (!isDirToken(token)) return apply(token);
+    if (replayCtrl.active) return { rejected: true, reason: "replay" };
+    if (isBlockingOverlayOpen()) {
+      cancelMoveLock();
+      return { rejected: true, reason: "overlay" };
+    }
+    if (moveLockArmed && moveAnimPending()) {
+      if (!moveBuffer) moveBuffer = token;
+      return { buffered: true, token: moveBuffer };
+    }
+    return apply(token);
+  }
+
+  function apply(token, opts) {
+    const silent = !!(opts && opts.silent);
+    const undoAnim = !!(opts && opts.undoAnim);
+    const fromBuffer = !!(opts && opts.fromBuffer);
+    if (!fromBuffer) cancelMoveLock();
     if (replayCtrl.active) return { rejected: true, reason: "replay" };
     if (!Module || typeof Module.applyToken !== "function") {
       return { rejected: true, reason: "engine_not_ready" };
     }
-    // Hard gate: never block on in-flight tween — snap then apply.
+    // Direct input still snaps an in-flight tween. Buffered input waits until it ends.
     snapMotion();
     wakeBoard("input");
     const before = state;
@@ -2576,7 +2820,13 @@ import {
       } else {
         shake = null;
       }
-      showBanner(I18n.t("ui.banner.blocked", { reason: reasonZh(res.reason) }), undefined, { key: "ui.banner.blocked", vars: { reason: reasonZh(res.reason) } });
+      const pullCoach = currentId === "north_03" && res.reason === "push_blocked" && !pullCoachShown;
+      if (pullCoach) {
+        pullCoachShown = true;
+        showBanner(I18n.t("ui.coach.north03Pull"), "ok", { key: "ui.coach.north03Pull", holdMs: 6800 });
+      } else {
+        showBanner(I18n.t("ui.banner.blocked", { reason: reasonZh(res.reason) }), undefined, { key: "ui.banner.blocked", vars: { reason: reasonZh(res.reason) } });
+      }
       AudioFX.play("sfx_invalid_red", "no");
       draw();
       return res;
@@ -2599,6 +2849,8 @@ import {
       if (state.won && hero) juice.add("win", hero, hero, now, WIN_BLOOM_MS);
     }
     if (!undoAnim) {
+      appliedMoves.push(token);
+      if (appliedMoves.length > 48) appliedMoves.shift();
       spawnDustFromPush(before, state);
       stepCount += 1;
       inputHistory.push(token);
@@ -2647,7 +2899,10 @@ import {
       }
       const winMode = $("#winClearMode");
       if (winMode) {
-        const starTxt = StarRating.starsGlyph(clearPatch.lastClearStars || clearPatch.stars);
+        const starTxt = StarRating.starsGlyph(
+          clearPatch.lastClearStars || clearPatch.stars,
+          clearPatch.clearMode === "hinted" ? "✧" : "★"
+        );
         if (dailyPlayingDate) {
           winMode.textContent = I18n.t("ui.win.dailyLine", { stars: starTxt, date: dailyPlayingDate });
         } else if (customLevelPlaying) {
@@ -2681,12 +2936,17 @@ import {
         AudioFX.play(sfx.name, sfx.kind);
       }
     }
+    if (!undoAnim && isDirToken(token)) {
+      if (state && (state.won || state.failed)) moveBuffer = null;
+      armMoveLock();
+    }
     draw();
     return res;
   }
 
   function doUndo() {
     if (replayCtrl.active) return;
+    cancelMoveLock();
     if (!Module || typeof Module.undo !== "function") return;
     snapMotion();
     const before = state;
@@ -2724,6 +2984,8 @@ import {
 
   function doReset() {
     if (replayCtrl.active) return;
+    cancelMoveLock();
+    pullCoachShown = false;
     snapMotion();
     Module.reset();
     facing.clear();
@@ -2760,20 +3022,27 @@ import {
     if (bar) bar.style.width = Math.max(0, Math.min(100, pct)) + "%";
     if (btn) btn.classList.toggle("holding", pct > 0);
   }
-  function cancelResetHold() {
+  function showResetHint() {
+    if (!splashDismissed || (replayCtrl && replayCtrl.active)) return;
+    showBanner(I18n.t("ui.hud.resetShort"), "ok", { key: "ui.hud.resetShort", holdMs: 2600 });
+  }
+  function cancelResetHold(reason) {
+    const elapsed = resetHold.active ? performance.now() - resetHold.started : 0;
+    const shortRelease = resetHold.active && elapsed < RESET_HOLD_MS && reason !== "complete";
     if (resetHold.raf) cancelAnimationFrame(resetHold.raf);
     resetHold.active = false;
     resetHold.started = 0;
     resetHold.raf = 0;
     resetHold.source = null;
     setResetProgress(0);
+    if (shortRelease) showResetHint();
   }
   function tickResetHold(now) {
     if (!resetHold.active) return;
     const elapsed = now - resetHold.started;
     setResetProgress((elapsed / RESET_HOLD_MS) * 100);
     if (elapsed >= RESET_HOLD_MS) {
-      cancelResetHold();
+      cancelResetHold("complete");
       doReset();
       return;
     }
@@ -2974,7 +3243,7 @@ import {
     if (queuedPoem && queuedPoem.levelId !== id) queuedPoem = null;
     const copy = Narrative.levelCopy(id);
     if (copy && copy.whisper) {
-      showNarrativeBubble({ speaker: copy.speaker, text: copy.whisper, kind: "whisper" });
+      showNarrativeBubble({ speaker: copy.speaker, text: deviceWhisper(id, copy.whisper), kind: "whisper" });
       return true;
     }
     return false;
@@ -2988,9 +3257,10 @@ import {
     el.hidden = !show;
     if (!show) return;
     const text = $("#swipeCoachText");
-    if (text) text.textContent = I18n.t(isDesktopPointer() ? "ui.coach.desktop" : "ui.coach.swipe");
+    if (text) text.textContent = I18n.t(north01GuideKey());
     const dismiss = $("#btnSwipeCoachDismiss");
     if (dismiss) dismiss.textContent = I18n.t("ui.coach.dismiss");
+    fitCamera();
   }
 
   function enterNarrativeReady() {
@@ -3038,9 +3308,9 @@ import {
       return;
     }
     const enterText =
-      levelId === "north_01" && plan.kind === "whisper" && isDesktopPointer() && I18n.has("ui.coach.desktop")
+      levelId === "north_01" && plan.kind === "whisper" && !isPrimaryTouch() && I18n.has("ui.coach.desktop")
         ? I18n.t("ui.coach.desktop")
-        : plan.text;
+        : deviceWhisper(levelId, plan.text);
     showNarrativeBubble({
       speaker: plan.speaker,
       text: enterText,
@@ -3480,8 +3750,16 @@ import {
       const modeLabel = lockedHidden
         ? I18n.t("ui.clearMode.locked")
         : mode === "solo" ? I18n.t("ui.clearMode.solo") : mode === "hinted" ? I18n.t("ui.clearMode.hinted") : I18n.t("ui.clearMode.uncleared");
-      btn.title = fullName + " · " + modeLabel;
-      btn.setAttribute("aria-label", fullName + "，" + modeLabel);
+      const demoOrder = IS_CURATED_DEMO ? LEVEL_IDS.indexOf(n.id) + 1 : 0;
+      const demoSuffix = demoOrder > 0
+        ? (" · " + I18n.t("ui.chart.demoOrderMark", { n: demoOrder, total: LEVEL_IDS.length }))
+        : "";
+      if (demoOrder > 0) {
+        btn.dataset.demoOrder = String(demoOrder);
+        btn.dataset.demoTotal = String(LEVEL_IDS.length);
+      }
+      btn.title = fullName + " · " + modeLabel + demoSuffix;
+      btn.setAttribute("aria-label", fullName + "，" + modeLabel + demoSuffix);
       btn.dataset.levelId = n.id;
       btn.dataset.clearMode = mode || "";
       const short = starNodeLabel(n.id);
@@ -3500,7 +3778,7 @@ import {
         (starMark ? '<span class="star-rating-mark" aria-hidden="true">' + starMark + "</span>" : "") +
         (isCleared ? '<span class="star-share-mark" aria-hidden="true">' + I18n.t("ui.chart.shareMark") + "</span>" : "") +
         '<span class="star-label">' + (isCleared ? (mode === "hinted" ? "☆" : "★") : "") + short + "</span>";
-      btn.title = fullName + " · " + modeLabel + (starN ? (" · " + I18n.t("ui.chart.starsSuffix", { n: starN })) : "") +
+      btn.title = fullName + " · " + modeLabel + demoSuffix + (starN ? (" · " + I18n.t("ui.chart.starsSuffix", { n: starN })) : "") +
         (hasReplay ? (" · " + I18n.t("ui.chart.longPressReplay")) : "") + (isCleared ? (" · " + I18n.t("ui.chart.doubleTapShare")) : "");
       btn.addEventListener("click", () => {
         if (isHiddenNode && !hiddenAccessOpen()) {
@@ -3680,6 +3958,20 @@ import {
     ctx.restore();
   }
 
+  const HERO_DRAW = 1.14;
+  function drawSoftFootShadow(cx, cy, rx, ry) {
+    ctx.save();
+    const g = ctx.createRadialGradient(cx, cy, rx * 0.12, cx, cy, Math.max(rx, ry));
+    g.addColorStop(0, "rgba(74, 56, 40, 0.42)");
+    g.addColorStop(0.5, "rgba(74, 56, 40, 0.16)");
+    g.addColorStop(1, "rgba(74, 56, 40, 0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function breathScale(id) {
     if (still()) return 1;
     const t = animT * 0.0022 + (id || 0) * 0.7;
@@ -3730,10 +4022,10 @@ import {
     }
     const bob = breathBob(e.id);
     drawLanternGlow(cx + ox, cy + oy + bob, e.id);
-    drawGroundShadow(cx + ox, py + cell * 0.82 + oy + bob, cell * 0.28, cell * 0.1);
+    drawSoftFootShadow(cx + ox, py + cell * 0.86 + oy + bob, cell * 0.36, cell * 0.13);
     ctx.save();
     ctx.translate(cx + ox, cy + oy + bob + cell * 0.06);
-    ctx.scale(sc * (face === "w" ? -1 : 1), sc);
+    ctx.scale(sc * HERO_DRAW * (face === "w" ? -1 : 1), sc * HERO_DRAW);
     const cloak = char.colors.cloak || M7.celadonShade;
     // cloak body
     ctx.fillStyle = cloak;
@@ -4187,6 +4479,39 @@ import {
     ctx.restore();
   }
 
+  function drawStorybookWall(target, px, py, x, y, overImage) {
+    target.save();
+    if (overImage) {
+      target.fillStyle = "rgba(255, 244, 220, 0.22)";
+      target.fillRect(px, py, cell, cell);
+      const faceH = cell * 0.22;
+      target.fillStyle = "rgba(110, 76, 46, 0.32)";
+      target.fillRect(px, py + cell - faceH, cell, faceH);
+    }
+    target.strokeStyle = "rgba(74, 56, 40, 0.28)";
+    target.lineWidth = 1.25;
+    target.strokeRect(px + 0.75, py + 0.75, cell - 1.5, cell - 1.5);
+    target.restore();
+  }
+
+  function drawStorybookFloor(target, px, py) {
+    target.save();
+    const wash = target.createLinearGradient(px, py, px + cell * 0.25, py + cell);
+    wash.addColorStop(0, "rgba(255, 248, 230, 0.26)");
+    wash.addColorStop(1, "rgba(214, 176, 122, 0.1)");
+    target.fillStyle = wash;
+    target.fillRect(px + 1, py + 1, cell - 2, cell - 2);
+    target.strokeStyle = "rgba(74, 56, 40, 0.16)";
+    target.lineWidth = 1;
+    target.strokeRect(px + 2.5, py + 2.5, cell - 5, cell - 5);
+    target.strokeStyle = "rgba(245, 222, 158, 0.32)";
+    target.beginPath();
+    target.moveTo(px + 5, py + cell * 0.58);
+    target.lineTo(px + cell - 5, py + cell * 0.58);
+    target.stroke();
+    target.restore();
+  }
+
   function paintTerrain(ctx, geom) {
     drawIsland(ctx, geom, geom.height * .24, m7Image);
     geom.litGoals = [];
@@ -4220,14 +4545,17 @@ import {
         let drawn = false;
         if (t === Tile.Wall || t === Tile.PhaseWall) {
           const ox = px - 0.5, oy = py - 0.5, os = cell + 1;
-          if (!drawImageCover(wallImg, ox, oy, os, ctx)) drawCeladonWall(ctx, px, py, x, y);
+          const paintedWall = drawImageCover(wallImg, ox, oy, os, ctx);
+          if (!paintedWall) drawCeladonWall(ctx, px, py, x, y);
           else drawTileToneOverlay(ctx, px, py, x, y, true);
+          drawStorybookWall(ctx, px, py, x, y, paintedWall);
           drawWallEdgeHighlight(ctx, x, y, px, py);
         } else if (t === Tile.Water) {
           // A single clipped surface already spans the entire connected canal.
         } else if (t === Tile.Goal) {
           if (!drawImageCover(floorImg, px, py, cell, ctx)) drawParchmentFloor(ctx, px, py, useWoodFloor, x, y);
           else drawTileToneOverlay(ctx, px, py, x, y, false);
+          drawStorybookFloor(ctx, px, py);
           drawCourtyardAO(ctx, x, y, px, py);
           const lit = state.won || state.entities.some(e => (e.kind === Kind.Hero || e.kind === Kind.Box) && e.x === x && e.y === y);
           if (!drawImageCover((lit && activeAltar) || goalImg, px, py, cell, ctx)) {
@@ -4246,6 +4574,7 @@ import {
           drawn = drawImageCover(floorImg, px, py, cell, ctx);
           if (!drawn) drawParchmentFloor(ctx, px, py, useWoodFloor || t === Tile.Bridge || t === Tile.SunkenBridge, x, y);
           else drawTileToneOverlay(ctx, px, py, x, y, false);
+          drawStorybookFloor(ctx, px, py);
           drawCourtyardAO(ctx, x, y, px, py);
           if (t === Tile.GateClosed || t === Tile.GateOpen) {
             // Prefer refined carved sigils; soft-underlay matching color sprite when present.
@@ -4260,6 +4589,7 @@ import {
           }
         } else {
           drawParchmentFloor(ctx, px, py, false, x, y);
+          drawStorybookFloor(ctx, px, py);
           drawCourtyardAO(ctx, x, y, px, py);
         }
         if (state.currents?.[y * state.width + x]) geom.currents.push([x,y]);
@@ -4356,11 +4686,13 @@ import {
             if (recoil.dir === "w") ox = kick;
           }
           drawLanternGlow(cx + ox, cy + oy + bob, e.id);
-          drawGroundShadow(cx + ox, py + cell * 0.82 + oy + bob, cell * 0.28, cell * 0.1);
+          drawSoftFootShadow(cx + ox, py + cell * 0.86 + oy + bob, cell * 0.36, cell * 0.13);
           ctx.save();
           ctx.translate(cx + ox, cy + oy + bob);
           ctx.scale(sc * (flipX ? -1 : 1), sc);
-          ctx.drawImage(spr, -cell / 2, -cell / 2, cell, cell);
+          const dw = cell * HERO_DRAW;
+          const dh = cell * HERO_DRAW;
+          ctx.drawImage(spr, -dw / 2, cell / 2 - dh, dw, dh);
           ctx.restore();
         } else {
           drawProceduralHero(e, px, py);
@@ -5754,7 +6086,7 @@ import {
         ArrowLeft: "W", a: "W", A: "W",
         ArrowRight: "E", d: "E", D: "E",
       };
-      if (map[e.key]) { e.preventDefault(); apply(map[e.key]); }
+      if (map[e.key]) { e.preventDefault(); requestMove(map[e.key]); }
       else if (e.key === "Tab") {
         // Only intercept Tab while actively playing a multi-hero board with no overlays
         // (cover / star chart / dialogs keep normal a11y focus traversal).
@@ -5811,8 +6143,8 @@ import {
         // M3-QA-2: only ≥28px swipes move. <28px (incl. <15px taps) never mis-step.
         // Mouse desktop may still click-to-pathfind; touch/pen must not.
         if (dist >= SWIPE_MIN) {
-          if (Math.abs(dx) > Math.abs(dy)) apply(dx > 0 ? "E" : "W");
-          else apply(dy > 0 ? "S" : "N");
+          if (Math.abs(dx) > Math.abs(dy)) requestMove(dx > 0 ? "E" : "W");
+          else requestMove(dy > 0 ? "S" : "N");
         } else if (
           e.pointerType === "mouse" &&
           dist < 8 &&
@@ -5822,7 +6154,7 @@ import {
           const x = Math.floor(((e.clientX - rect.left) * canvas.width / rect.width / cam.scale - ISLAND.left) / cell);
           const y = Math.floor(((e.clientY - rect.top) * canvas.height / rect.height / cam.scale - ISLAND.top) / cell);
           const stepTok = pathfindStep(x, y);
-          if (stepTok) apply(stepTok);
+          if (stepTok) requestMove(stepTok);
         }
         swipeOrigin = null;
       }
@@ -5909,7 +6241,7 @@ import {
 
     if (action.startsWith("move-")) {
       const dir = action.slice(5).toUpperCase();
-      apply(dir);
+      requestMove(dir);
       return;
     }
     if (action.startsWith("focus-")) {
@@ -6043,7 +6375,7 @@ import {
     }
     const copy = Narrative.levelCopy(currentId);
     if (copy && copy.whisper) {
-      showNarrativeBubble({ speaker: copy.speaker, text: copy.whisper, kind: "whisper" });
+      showNarrativeBubble({ speaker: copy.speaker, text: deviceWhisper(currentId, copy.whisper), kind: "whisper" });
     }
   }
 
@@ -6084,6 +6416,9 @@ import {
     } catch (_) {}
     try { updateContextButton(); } catch (_) {}
     try { syncSwipeCoach(); } catch (_) {}
+    try {
+      if ($("#winOverlay") && !$("#winOverlay").hidden) paintClearInsight();
+    } catch (_) {}
     wakeBoard("ui");
   }
 
@@ -6192,9 +6527,7 @@ import {
     refreshSplashCta();
     syncPrivacyPolicyLink();
     bindControls();
-    document.querySelectorAll(".locale-btn[data-locale]").forEach((btn) => {
-      btn.addEventListener("click", () => setAppLocale(btn.getAttribute("data-locale")));
-    });
+    bindLocaleButtons();
     const gpClose = $("#btnGamepadToastClose");
     if (gpClose) gpClose.onclick = () => closeGamepadToast();
     gamepadCtl.startListening(window);
@@ -6279,6 +6612,7 @@ import {
       } catch (_) {}
     })();
     renderGov.start(loop);
+    bindHiddenInert();
     window.addEventListener("resize", () => {
       fitCamera();
       wakeBoard("camera");
@@ -6537,7 +6871,7 @@ import {
     if (!id) return false;
     const copy = Narrative.levelCopy(id);
     if (copy && copy.whisper) {
-      showNarrativeBubble({ speaker: copy.speaker, text: copy.whisper, kind: "whisper" });
+      showNarrativeBubble({ speaker: copy.speaker, text: deviceWhisper(id, copy.whisper), kind: "whisper" });
       return true;
     }
     const sector = Narrative.sectorIdFromLevel(id);
@@ -6552,6 +6886,44 @@ import {
     });
     return true;
   }
+
+  window.__ASTRAL_Q3__ = {
+    isPrimaryTouch,
+    isDesktopPointer,
+    north01GuideKey,
+    fitCamera,
+    syncShellCovered,
+    syncAriaHiddenInert,
+    openCodex,
+    closeCodex,
+    openAbout,
+    closeAbout,
+    openPrologue,
+    closePrologue,
+    showWin,
+    hideWin,
+    campaignLabel,
+    buildSharePayloadFromClear,
+  };
+
+  window.__ASTRAL_Q2__ = {
+    IS_CURATED_DEMO,
+    requestMove,
+    getMoveBuffer: () => moveBuffer,
+    moveLockArmed: () => moveLockArmed,
+    moveAnimPending,
+    cancelMoveLock,
+    getAppliedMoves: () => appliedMoves.slice(),
+    starNodeLabel,
+    levelIds: () => LEVEL_IDS.slice(),
+    doReset,
+    doUndo,
+    pullCoachShown: () => pullCoachShown,
+    hintsUsed: () => hintsUsedThisAttempt,
+    still: () => still(),
+    bootLocale: () => document.documentElement.getAttribute("data-boot-locale"),
+    bootReady: () => document.documentElement.getAttribute("data-astral-boot"),
+  };
 
   window.__ASTRAL_PR_F__ = {
     I18n,

@@ -12,6 +12,10 @@ export const catalog = Object.freeze({
       "zhTW": "繁體中文",
       "en": "English",
       "ja": "日本語",
+      "shortZhCN": "简",
+      "shortZhTW": "繁",
+      "shortEn": "EN",
+      "shortJa": "日",
       "hint": "Choose a language. Your choice is saved on this device."
     },
     "gamepad": {
@@ -50,7 +54,7 @@ export const catalog = Object.freeze({
       "statusTitle": "Puzzle status",
       "steps": "Moves",
       "bestStars": "Best star rating",
-      "undo": "Undo",
+      "undo": "Can undo",
       "hint": "Hint",
       "hintAria": "Open hints",
       "mute": "Volume",
@@ -81,7 +85,9 @@ export const catalog = Object.freeze({
       "bestStarsTitlePlain": "Best {n}★",
       "unclearedAlt": "Not cleared",
       "actionsAria": "Actions",
-      "kbLegend": "Arrows / WASD Move · Z Undo · Hold R Reset · H Hint · Space Wait · E Mirror · M Mute"
+      "kbLegend": "Arrows / WASD Move · Z Undo · Hold R Reset · H Hint · Space Wait · E Mirror · M Mute",
+      "kbLegendSwap": "Arrows / WASD Move · Tab Pass the lamp · Z Undo · Hold R Reset · H Hint · Space Wait · E Mirror · M Mute",
+      "resetShort": "Hold to reset this puzzle"
     },
     "win": {
       "aligned": "The stars align",
@@ -122,7 +128,7 @@ export const catalog = Object.freeze({
       "badge2": "2",
       "badge3": "3",
       "nextBeat": "Show the next beat",
-      "foot": "Use a hint and your chart will mark this puzzle “Solved with hints.” Solve it again without hints to earn “Solved unaided.”"
+      "foot": "Layer 1 (How things work) does not lower your stars or count as a hinted clear. Opening layer 2 or layer 3 marks a hinted clear. Clear again without those layers to earn an unaided clear."
     },
     "chart": {
       "title": "Constellation chart",
@@ -133,9 +139,11 @@ export const catalog = Object.freeze({
       "legendSolo": "✦ Solved unaided",
       "legendSoloTitle": "Solved unaided: no hints used",
       "legendHinted": "✧ Solved with hints",
-      "legendHintedTitle": "Solved with hints: at least one hint used",
+      "legendHintedTitle": "Hinted clear: layer 2 or layer 3 was opened. Layer 1 alone does not count.",
       "legendStars": "★ Fewest moves",
       "legendStarsTitle": "Star rating by move count",
+      "demoOrderNote": "This demo's star order is 01–15, numbered along North, East, South, West, then the seam.",
+      "demoOrderMark": "This demo's star {n}/{total}",
       "previewHidden": "Preview hidden stars",
       "daily": "Daily astrolabe",
       "editor": "Workshop editor",
@@ -325,6 +333,8 @@ export const catalog = Object.freeze({
       "versionH": "Version and offline play",
       "versionP": "Version v0.1.0. This single-player puzzle game works entirely offline. There are no in-app purchases, ads, or energy limits.",
       "versionPortal": "Version v0.1.0. A pure-logic puzzle game with 100 handcrafted stages, supported by optional portal ads.",
+      "demoVersionP": "Version v0.1.0. This demo includes 15 puzzles. It is fully offline, with no network, no purchases, no ads, and no energy limit.",
+      "demoVersionPortal": "Version v0.1.0. This demo includes 15 puzzles and stays free with optional ads from the web portal.",
       "privacyH": "Your privacy",
       "privacyP": "The game runs offline and uses no third-party advertising or analytics SDKs. It does not collect or upload personal data or device identifiers. Puzzle progress, mute and volume settings, and your privacy acknowledgement stay on this device. Uninstall the app or clear its data to delete them.",
       "privacyPortal": "Puzzle progress and sound preferences are stored locally in your browser. Ad delivery and privacy consent are managed by the host game portal.",
@@ -344,6 +354,8 @@ export const catalog = Object.freeze({
       "diagSummary": "Plain-text summary (expand or collapse)",
       "aigcH": "Original work and AI-assisted art",
       "aigcP": "We created the gameplay, all 100 puzzles (80 story puzzles and 20 hidden stars), the looping music and sound effects, and core assets such as tiles, mechanisms, and controls. The cover illustration, hand-drawn-style backdrops, parchment chart background, stylized character sprites and portraits, and supporting store artwork were made with AI assistance and registered as required.",
+      "demoLevels": "This demo includes 15 puzzles.",
+      "demoAigcP": "This demo includes 15 puzzles. We created the gameplay, the looping music and sound effects, and core assets such as tiles, mechanisms, and controls. The cover illustration, hand-drawn-style backdrops, parchment chart background, stylized character sprites and portraits, and supporting store artwork were made with AI assistance and registered as required.",
       "close": "Close",
       "langH": "Language"
     },
@@ -486,6 +498,7 @@ export const catalog = Object.freeze({
     "coach": {
       "swipe": "Swipe on the board to take a step: up is north, down is south, left is west, right is east. A tap, or a very short drag, does not move you. Push the star-crate aside, then step onto the lamp pedestal.",
       "desktop": "Use Arrow keys / WASD (or click a tile) to move, Z to undo, hold R to reset, and H for hints. Push the star-crate aside, then step onto the lamp pedestal.",
+      "north03Pull": "That push does not move it. Stand in front of the crate, face away from it, and step away to pull. Arrow keys or WASD do the same.",
       "dismiss": "Got it"
     },
     "save": {
@@ -498,6 +511,7 @@ export const catalog = Object.freeze({
       "reset": "Reset all progress",
       "resetTitle": "Reset all progress?",
       "resetBody": "This clears all 100-level progress, stars, codex achievements, daily streaks and some preferences. Language is kept. This cannot be undone.",
+      "demoResetBody": "This clears this demo's 15 puzzles, stars, codex achievements, and some preferences. Language is kept. This cannot be undone.",
       "resetConfirm": "Reset now",
       "resetCancel": "Keep playing",
       "codeTitle": "Save shortcode",
@@ -684,8 +698,8 @@ export const catalog = Object.freeze({
   },
   "ending": {
     "title": "The Astrolabe Shines Again",
-    "lead": "The four pages lie open again. All through the night, the lamp in the astrolabe tower stays alight.",
-    "body": "Cheng sets down her warm copper lamp. Suling’s bell gathers in its silver thread, and Ni’s starry veil falls still. At last the wayward workshop can hear its own heart beating again."
+    "lead": "At the seam, riding the tide to call the mirror brought the folded pages back together.",
+    "body": "Drift to a square where the mirror can see you, then give it a little call. After that crossing, the four pages lie open again. Cheng sets down her warm copper lamp. Suling’s bell gathers in its silver thread, and Ni’s starry veil falls still. All through the night, the lamp in the astrolabe tower stays alight."
   },
   "lore": {
     "cheng": {
@@ -1018,6 +1032,23 @@ export const catalog = Object.freeze({
     "compliance": "(Fully anonymous · Created only when you choose Copy · Never uploaded automatically)",
     "levelLine": "{id}: {status} · Mode={mode} · Best moves={best} · Stars={stars} · Most hints used={hints}",
     "domainLine": "Realm {domain}: {cleared}/{total} (unaided: {solo} · with hints: {hinted})"
+  },
+  "insights": {
+    "north_01": "Nudge the crate, then take the lamp",
+    "north_03": "Stand in front and draw it back",
+    "north_04": "Blink, and trade places",
+    "east_01": "Call once and cross",
+    "east_03": "Push the mirror, then call",
+    "east_07": "The silver shade takes the other road",
+    "south_01": "Step on the leaf and let the water carry you",
+    "south_04": "When the leaves meet, change boats",
+    "south_05": "Step off, then pass the lamp",
+    "west_01": "Yellow sun opens the gate",
+    "west_03": "Orange light crosses the water",
+    "west_05": "Pass the lamp and share one beam",
+    "hxm_01": "Cross the mirror, then pull across the fold",
+    "fusion_m2_01": "Ride ashore, then clear the crate",
+    "fusion_m2_03": "Drift into view, then call the mirror"
   },
   "levels": {
     "north_01": {
@@ -1359,7 +1390,8 @@ export const catalog = Object.freeze({
     "west_05": {
       "title": "Two Leaps by One Light",
       "speaker": "Cheng",
-      "whisper": "The next traveler needs this beam too. I’ll cross first, then step aside.",
+      "whisper": "Two of us share this orange beam. Pass the lamp so the right one crosses first. I’ll go, then hand the lamp on.",
+      "whisperDesktop": "Two of us share this orange beam. Press Tab to pass the lamp: I’ll cross first, then hand it on.",
       "speakerId": "cheng"
     },
     "west_06": {

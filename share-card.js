@@ -36,11 +36,18 @@ export const ShareCard = (() => {
     };
   }
 
-  function localDateKey(d = new Date()) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
+  let nowProvider = () => new Date();
+
+  function localDateKey(d) {
+    const when = d instanceof Date && !Number.isNaN(d.getTime()) ? d : nowProvider();
+    const y = when.getFullYear();
+    const m = String(when.getMonth() + 1).padStart(2, "0");
+    const day = String(when.getDate()).padStart(2, "0");
     return y + "-" + m + "-" + day;
+  }
+
+  function setNow(fn) {
+    nowProvider = typeof fn === "function" ? fn : () => new Date();
   }
 
   function starsGlyph(n) {
@@ -292,6 +299,7 @@ export const ShareCard = (() => {
     FONT_STACK,
     normalizePayload,
     localDateKey,
+    setNow,
     starsGlyph,
     render,
     exportPNG,

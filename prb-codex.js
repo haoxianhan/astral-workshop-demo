@@ -76,8 +76,8 @@ export const DOMAIN_CEREMONIES = Object.freeze({
 
 export const ENDING_CARD = Object.freeze({
   title: "星盘复明",
-  lead: "四页星图重新摊开。星盘阁的灯，一夜都没再灭。",
-  body: "阿澄放下暖铜星灯，素铃的铃收回银线，霓儿的星纱也安静下来。失序的天文工坊，又听见自己的心跳。",
+  lead: "星页接缝上那一回乘潮唤镜，把折开的两页又对上了。",
+  body: "漂到镜子认得到的格子，再唤一声。那一回跨界之后，四页星图重新摊开。阿澄放下暖铜星灯，素铃的铃收回银线，霓儿的星纱也安静下来。星盘阁的灯，一夜都没再灭。",
   art: "m6-storybook/cover_storybook.webp",
 });
 

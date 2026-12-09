@@ -421,6 +421,40 @@ export function createJuice() {
     },
   };
 }
+function paintStorybookIslandEdge(ctx, geo, depth) {
+  const { cell } = geo;
+  ctx.save();
+  for (const run of geo.shores) {
+    const x = run.start * cell;
+    const end = run.end * cell;
+    const top = (run.row + 1) * cell;
+    const span = Math.max(1, end - x);
+    const mid = (x + end) / 2;
+    ctx.save();
+    ctx.translate(mid, top + depth * 1.02);
+    ctx.scale(span * 0.72, Math.max(8, depth * 0.22));
+    const ink = ctx.createRadialGradient(0, 0, 0.05, 0, 0, 1);
+    ink.addColorStop(0, "rgba(74,56,40,0.42)");
+    ink.addColorStop(0.55, "rgba(74,56,40,0.18)");
+    ink.addColorStop(1, "rgba(74,56,40,0)");
+    ellipse(ctx, 0, 0, 1, 1, ink);
+    ctx.restore();
+    ctx.strokeStyle = "rgba(245, 222, 158, 0.72)";
+    ctx.lineWidth = 1.75;
+    ctx.beginPath();
+    ctx.moveTo(x, top + 0.8);
+    ctx.lineTo(end, top + 0.8);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(74, 56, 40, 0.30)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, top + 2.5);
+    ctx.lineTo(end, top + 2.5);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function drawIsland(ctx, geo, depth, image) {
   const { cell, width, height } = geo;
   const skirt = image("tiles/island_skirt_south.webp"),
@@ -543,6 +577,7 @@ export function drawIsland(ctx, geo, depth, image) {
       }
     }
   }
+  paintStorybookIslandEdge(ctx, geo, depth);
   ctx.restore();
 }
 
