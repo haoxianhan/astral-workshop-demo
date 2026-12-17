@@ -184,8 +184,9 @@ import {
   }
 
   function deviceWhisper(levelId, whisper) {
-    if (levelId === "west_05" && !isPrimaryTouch() && I18n.has("levels.west_05.whisperDesktop")) {
-      return I18n.t("levels.west_05.whisperDesktop");
+    if (!isPrimaryTouch()) {
+      const key = `levels.${levelId}.whisperDesktop`;
+      if (I18n.has(key)) return I18n.t(key);
     }
     return whisper;
   }
@@ -1761,7 +1762,8 @@ import {
 
   function isBlockingOverlayOpen() {
     const snap = navSnapshot();
-    return Object.entries(snap).some(([k, v]) => v && k !== "inPlay");
+    // Hint drawer is a non-modal play aid: board + dock stay usable while it is open.
+    return Object.entries(snap).some(([k, v]) => v && k !== "inPlay" && k !== "hintDrawer");
   }
 
   /* —— Dialog focus trap (PR20-B1): inert backdrop + Tab cycle + restore focus —— */
@@ -1811,6 +1813,10 @@ import {
           if (!(sub instanceof HTMLElement)) continue;
           if (sub === dialog || sub.contains(dialog)) continue;
           if (dialog.id === "audioPanel" && sub.id === "audioPanelBackdrop") continue;
+          // Keep board + action dock (and top HUD) interactive while the hint sheet is open.
+          if (dialog.id === "hintDrawer") {
+            if (sub.id === "boardWrap" || sub.classList.contains("hud-bottom") || sub.classList.contains("hud-top") || sub.classList.contains("sky-bed")) continue;
+          }
           markInert(sub);
         }
         continue;
@@ -2070,7 +2076,7 @@ import {
   function clearBanner() {
     const el = $("#banner");
     if (!el) return;
-    el.classList.remove("show", "ok", "deadlock");
+    el.classList.remove("show", "ok", "deadlock", "above-dock");
     el.textContent = "";
     lastBannerKey = null;
     lastBannerVars = null;
@@ -2098,7 +2104,8 @@ import {
     lastBannerKind = kind || "ok";
     el.textContent = msg;
     el.classList.toggle("motion-instant", !!still());
-    el.classList.remove("ok", "deadlock");
+    el.classList.remove("ok", "deadlock", "above-dock");
+    if (opts && opts.aboveDock) el.classList.add("above-dock");
     if (kind === "ok") el.classList.add("ok");
     if (kind === "deadlock") el.classList.add("deadlock");
     el.classList.add("show");
@@ -2117,7 +2124,7 @@ import {
           lastBannerKey = null;
           lastBannerVars = null;
         }
-        el.classList.remove("ok", "deadlock", "chart-safe");
+        el.classList.remove("ok", "deadlock", "chart-safe", "above-dock");
       }, 240);
       bannerClearTimer = null;
     }, holdMs);
@@ -2299,7 +2306,20 @@ import {
     const multi = heroCount(state) > 1;
     const key = multi ? "ui.hud.kbLegendSwap" : "ui.hud.kbLegend";
     el.setAttribute("data-i18n", key);
-    el.textContent = I18n.t(key);
+    // Only list keys this level uses: drop Space/wait and E/mirror when the level has neither.
+    const actions = contextActionsForLevel({
+      entities: (state && state.entities) || [],
+      intended_mechanisms: (levelMeta && levelMeta.intended_mechanisms) || [],
+    });
+    // Catalog order is fixed: ... hint, Space/wait, E/mirror, M/mute. Drop by position.
+    const parts = String(I18n.t(key)).split(" · ");
+    const muteIdx = parts.length - 1;
+    const kept = parts.filter((_, i) => {
+      if (!actions.wait && i === muteIdx - 2) return false;
+      if (!actions.mirror && i === muteIdx - 1) return false;
+      return true;
+    });
+    el.textContent = kept.join(" · ");
   }
 
   function setUndoHighlight(on) {
@@ -2455,7 +2475,8 @@ import {
   function refreshHintDrawer() {
     if (!levelMeta) return;
     const copy = Narrative.levelCopy(currentId);
-    const whisper = copy && copy.whisper;
+    const rawWhisper = copy && copy.whisper;
+    const whisper = rawWhisper ? deviceWhisper(currentId, rawWhisper) : rawWhisper;
     const packs = HintEngine.buildAllTiers(levelMeta, {
       whisper,
       inputHistory,
@@ -2516,7 +2537,7 @@ import {
     if (whisperEl) {
       if (copy && copy.whisper) {
         whisperEl.hidden = false;
-        whisperEl.textContent = copy.whisper;
+        whisperEl.textContent = deviceWhisper(currentId, copy.whisper);
       } else {
         whisperEl.hidden = true;
         whisperEl.textContent = "";
@@ -2611,6 +2632,7 @@ import {
   }
 
   async function loadLevel(id) {
+    cancelPendingStarClick();
     enterChromeReady = false;
     enterNarrativeGen += 1;
     clearBanner();
@@ -2717,8 +2739,31 @@ import {
     let right = wrapRect.right - gap;
     const wideHint = document.body.classList.contains("hint-open")
       && window.matchMedia("(min-width: 1100px) and (min-height: 640px)").matches;
-    const side = wideHint ? (overlayBoxShown(panel) ? panel : (overlayBoxShown(drawer) ? drawer : null)) : null;
+    // I12: phone landscape uses a side rail (CSS). Right-avoid like the desktop
+    // sidebar so the board does not sit under the panel. Do not raise bottom —
+    // that would shrink height the I10 short-landscape way.
+    const phoneLandHint = document.body.classList.contains("hint-open")
+      && window.matchMedia("(orientation: landscape) and (max-height: 639.98px)").matches;
+    const side = (wideHint || phoneLandHint)
+      ? (overlayBoxShown(panel) ? panel : (overlayBoxShown(drawer) ? drawer : null))
+      : null;
     if (side) right = Math.min(right, side.getBoundingClientRect().left - gap);
+    // I11: narrow portrait hint framing — keep the island above the bottom hint
+    // sheet. Portrait only so short landscape (e.g. 667x375) is not shrunk the
+    // way I10's max-height band did. Drop the 420/780 clamps so phones under
+    // 420-wide and tall 500-wide past 780px also sit above the sheet.
+    // I13: just-over-699.98 short portrait (e.g. 700x800 / 720x800 / 700x850)
+    // also raise above the sheet. Cap width <768 and height <875 so taller
+    // wide portrait (700x900+) and tablet portrait that already clear the
+    // lower character are not shrunk just to cut overlap.
+    const midNarrowHint = document.body.classList.contains("hint-open")
+      && (
+        window.matchMedia("(orientation: portrait) and (max-width: 699.98px)").matches
+        || window.matchMedia("(orientation: portrait) and (min-width: 700px) and (max-width: 767.98px) and (max-height: 874.98px)").matches
+      );
+    if (midNarrowHint && overlayBoxShown(panel)) {
+      bottom = Math.min(bottom, panel.getBoundingClientRect().top - gap);
+    }
 
     const safeW = Math.max(96, right - left);
     const safeH = Math.max(96, bottom - top);
@@ -2728,6 +2773,11 @@ import {
     const fitW = Math.max(cell * 3, fullW - bleedX * 2);
     let scale = Math.min(safeW / fitW, safeH / fullH);
     if (!Number.isFinite(scale) || scale <= 0) scale = 1;
+    // I3: keep playable cells inside the safe band, but let decorative outer
+    // walls bleed a little so tall/narrow boards (north_01 / south_01) are not
+    // shrunk solely by the full-island clamp. hxm_01 still stays mostly framed.
+    const wallBleed = side ? 0 : Math.min(ISLAND.left * 0.55, cell * 0.28);
+    scale = Math.min(scale, safeW / Math.max(1, fullW - wallBleed * 2));
     cam.scale = Math.max(0.35, Math.min(scale, 3.2));
 
     const stage = wrap.querySelector(".board-stage");
@@ -2823,9 +2873,13 @@ import {
       const pullCoach = currentId === "north_03" && res.reason === "push_blocked" && !pullCoachShown;
       if (pullCoach) {
         pullCoachShown = true;
-        showBanner(I18n.t("ui.coach.north03Pull"), "ok", { key: "ui.coach.north03Pull", holdMs: 6800 });
+        const pullKey = isPrimaryTouch() && I18n.has("ui.coach.north03PullTouch")
+          ? "ui.coach.north03PullTouch"
+          : "ui.coach.north03Pull";
+        showBanner(I18n.t(pullKey), "ok", { key: pullKey, holdMs: 6800, aboveDock: true });
       } else {
-        showBanner(I18n.t("ui.banner.blocked", { reason: reasonZh(res.reason) }), undefined, { key: "ui.banner.blocked", vars: { reason: reasonZh(res.reason) } });
+        const liftBlocked = currentId === "north_03" || res.reason === "mirror_target_blocked";
+        showBanner(I18n.t("ui.banner.blocked", { reason: reasonZh(res.reason) }), undefined, { key: "ui.banner.blocked", vars: { reason: reasonZh(res.reason) }, aboveDock: liftBlocked });
       }
       AudioFX.play("sfx_invalid_red", "no");
       draw();
@@ -3024,7 +3078,8 @@ import {
   }
   function showResetHint() {
     if (!splashDismissed || (replayCtrl && replayCtrl.active)) return;
-    showBanner(I18n.t("ui.hud.resetShort"), "ok", { key: "ui.hud.resetShort", holdMs: 2600 });
+    // Short press feedback must sit above the bottom action dock, which paints over the board-wrap banner.
+    showBanner(I18n.t("ui.hud.resetShort"), "ok", { key: "ui.hud.resetShort", holdMs: 3200, aboveDock: true });
   }
   function cancelResetHold(reason) {
     const elapsed = resetHold.active ? performance.now() - resetHold.started : 0;
@@ -3365,6 +3420,26 @@ import {
   }
 
   /* —— Star chart —— */
+  // I18: defer single-click enter on cleared nodes so a real dblclick / double-tap
+  // can open the share card before loadLevel re-renders and removes the node.
+  // 250ms: below typical "sticky click" feel, above common double-tap gaps (~50–200ms).
+  const STAR_DBLCLICK_MS = 250;
+  let pendingStarClick = null; // { timer, levelId, at }
+  function cancelPendingStarClick() {
+    if (!pendingStarClick) return;
+    clearTimeout(pendingStarClick.timer);
+    pendingStarClick = null;
+  }
+  // I19-1: a long-press (>=520ms) opens replay; the click fired on release of that
+  // same press must not re-arm the deferred enter. Cleared on the next pointerdown.
+  let suppressStarClickAfterHold = false;
+  // The release click may land outside the node (chart already closed); clear the
+  // flag on any click that is not on a star node so a later click is not swallowed.
+  document.addEventListener("click", (e) => {
+    if (suppressStarClickAfterHold && !(e.target instanceof Element && e.target.closest(".star-btn"))) {
+      suppressStarClickAfterHold = false;
+    }
+  }, true);
   function openStarChart() {
     const m = $("#starChart");
     presentOverlay(m, "class");
@@ -3384,6 +3459,9 @@ import {
     syncNarrativeBubbleCover();
   }
   function closeStarChart() {
+    // I19-1: leaving the star chart (close button, Escape, back, gamepad menu,
+    // replay opening, level load) drops a deferred cleared-node enter.
+    cancelPendingStarClick();
     const m = $("#starChart");
     if (m) dismissOverlay(m, "class");
     document.body.classList.remove("chart-open");
@@ -3617,6 +3695,7 @@ import {
         ? I18n.t("ui.banner.hiddenPreviewOff", null, "收起预览")
         : I18n.t("ui.chart.previewHidden");
       btnPreview.onclick = () => {
+        cancelPendingStarClick(); // I19-1
         hiddenPreviewUnlocked = !hiddenPreviewUnlocked;
         writeHiddenPreviewFlag(hiddenPreviewUnlocked);
         if (hiddenPreviewUnlocked) chartZone = "hidden";
@@ -3653,6 +3732,7 @@ import {
         b.setAttribute("role", "tab");
         b.setAttribute("aria-selected", chartZone === g.id ? "true" : "false");
         b.onclick = () => {
+          cancelPendingStarClick(); // I19-1: zone switch (incl. gamepad shoulders)
           if (isHidden && !hiddenAccessOpen()) {
             hiddenPreviewUnlocked = true;
             writeHiddenPreviewFlag(true);
@@ -3776,30 +3856,64 @@ import {
         '<img class="star-sprite" src="' + sprite + '" alt="" width="48" height="48" draggable="false" />' +
         (mark ? '<span class="star-clear-mark" aria-hidden="true">' + mark + "</span>" : "") +
         (starMark ? '<span class="star-rating-mark" aria-hidden="true">' + starMark + "</span>" : "") +
-        (isCleared ? '<span class="star-share-mark" aria-hidden="true">' + I18n.t("ui.chart.shareMark") + "</span>" : "") +
         '<span class="star-label">' + (isCleared ? (mode === "hinted" ? "☆" : "★") : "") + short + "</span>";
       btn.title = fullName + " · " + modeLabel + demoSuffix + (starN ? (" · " + I18n.t("ui.chart.starsSuffix", { n: starN })) : "") +
         (hasReplay ? (" · " + I18n.t("ui.chart.longPressReplay")) : "") + (isCleared ? (" · " + I18n.t("ui.chart.doubleTapShare")) : "");
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", (e) => {
+        if (suppressStarClickAfterHold) {
+          suppressStarClickAfterHold = false;
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
         if (isHiddenNode && !hiddenAccessOpen()) {
           hiddenPreviewUnlocked = true;
           writeHiddenPreviewFlag(true);
         }
         dailyPlayingDate = null;
+        if (isCleared) {
+          const now = Date.now();
+          if (
+            pendingStarClick &&
+            pendingStarClick.levelId === n.id &&
+            now - pendingStarClick.at < STAR_DBLCLICK_MS
+          ) {
+            cancelPendingStarClick();
+            e.preventDefault();
+            e.stopPropagation();
+            openShareCardPreview(buildSharePayloadFromClear(n.id, entry));
+            return;
+          }
+          cancelPendingStarClick();
+          pendingStarClick = {
+            levelId: n.id,
+            at: now,
+            timer: setTimeout(() => {
+              pendingStarClick = null;
+              loadLevel(n.id);
+            }, STAR_DBLCLICK_MS),
+          };
+          return;
+        }
+        cancelPendingStarClick();
         loadLevel(n.id);
       });
       if (isCleared) {
         btn.addEventListener("dblclick", (e) => {
           e.preventDefault();
           e.stopPropagation();
+          cancelPendingStarClick();
           openShareCardPreview(buildSharePayloadFromClear(n.id, entry));
         });
       }
       if (hasReplay) {
         let holdTimer = 0;
         const startHold = (e) => {
+          suppressStarClickAfterHold = false;
           holdTimer = setTimeout(() => {
             holdTimer = 0;
+            suppressStarClickAfterHold = true;
+            cancelPendingStarClick();
             openReplayForLevel(n.id);
           }, 520);
         };
@@ -3809,6 +3923,7 @@ import {
         btn.addEventListener("pointerleave", cancelHold);
         btn.addEventListener("contextmenu", (e) => {
           e.preventDefault();
+          cancelPendingStarClick(); // I19-1
           if (e.shiftKey && isCleared) {
             openShareCardPreview(buildSharePayloadFromClear(n.id, entry));
           } else {
@@ -3818,6 +3933,7 @@ import {
       } else if (isCleared) {
         btn.addEventListener("contextmenu", (e) => {
           e.preventDefault();
+          cancelPendingStarClick(); // I19-1
           openShareCardPreview(buildSharePayloadFromClear(n.id, entry));
         });
       }
@@ -4114,7 +4230,29 @@ import {
     ctx.restore();
   }
 
-  function drawSeams() {
+  // I17: vertical seam spans only rows where at least one cell beside the seam is island surface
+  // (not a dead wall hidden by computeDeadWallMask). A row counts when the left or right
+  // neighbour is visible, so a seam on an island edge (e.g. hxm_01 lower rows) is kept.
+  function verticalSeamSpans(hidden, vx) {
+    const w = state.width, h = state.height;
+    const spans = [];
+    let start = -1;
+    for (let y = 0; y <= h; y++) {
+      let onIsland = false;
+      if (y < h) {
+        if (!hidden) onIsland = true;
+        else {
+          const l = vx - 1, r = vx;
+          onIsland = (l >= 0 && l < w && !hidden[y * w + l]) || (r >= 0 && r < w && !hidden[y * w + r]);
+        }
+      }
+      if (onIsland && start < 0) start = y;
+      if (!onIsland && start >= 0) { spans.push([start, y]); start = -1; }
+    }
+    return spans;
+  }
+
+  function drawSeams(hidden) {
     if (!state || !state.seams) return;
     const bw = state.width * cell, bh = state.height * cell;
     const pulse = 0.55 + 0.45 * Math.sin(animT * 0.004);
@@ -4122,15 +4260,24 @@ import {
     if (vx != null && Number.isFinite(vx)) {
       const x = vx * cell;
       const img = m7Image("tiles/seam_vertical.png");
-      if (img) { ctx.globalAlpha = 0.92; ctx.drawImage(img, x - cell * 0.18, 0, cell * 0.36, bh); ctx.globalAlpha = 1; }
-      ctx.save();
-      ctx.strokeStyle = `rgba(212, 161, 67, ${0.55 + 0.3 * pulse})`;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, bh); ctx.stroke();
-      ctx.strokeStyle = M7.ink;
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(x - 1.5, 0); ctx.lineTo(x - 1.5, bh); ctx.stroke();
-      ctx.restore();
+      const spans = verticalSeamSpans(hidden, vx);
+      for (const [r0, r1] of spans) {
+        const y0 = r0 * cell, y1 = r1 * cell;
+        if (img && img.naturalHeight) {
+          const sy = img.naturalHeight * y0 / bh, sh = img.naturalHeight * (y1 - y0) / bh;
+          ctx.globalAlpha = 0.92; ctx.drawImage(img, 0, sy, img.naturalWidth, sh, x - cell * 0.18, y0, cell * 0.36, y1 - y0); ctx.globalAlpha = 1;
+        } else if (img) {
+          ctx.globalAlpha = 0.92; ctx.drawImage(img, x - cell * 0.18, y0, cell * 0.36, y1 - y0); ctx.globalAlpha = 1;
+        }
+        ctx.save();
+        ctx.strokeStyle = `rgba(212, 161, 67, ${0.55 + 0.3 * pulse})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+        ctx.strokeStyle = M7.ink;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x - 1.5, y0); ctx.lineTo(x - 1.5, y1); ctx.stroke();
+        ctx.restore();
+      }
     }
     if (hy != null && Number.isFinite(hy)) {
       const y = hy * cell;
@@ -4640,10 +4787,11 @@ import {
       terrainScale = cam.scale;
     }
     ctx.drawImage(terrainLayer, -ISLAND.left, -ISLAND.top, width / cam.scale, height / cam.scale);
+    geom.waterTile = m7Image("tiles/water_deep.png");
     drawCanal(ctx, geom, time);
     for (const [x,y] of geom.currents) drawCurrentOverlay(x,y);
     for (const [px,py] of geom.litGoals) drawGoalBloom(px,py);
-    drawSeams();
+    drawSeams(geom.hidden);
     drawRays(ctx, geom.rays, cell, time, BEAM_PALETTE, BEAM_SPRITES, m7Image);
     drawMirrorLinks(time);
     geom.entities.forEach((e) => {
@@ -4839,11 +4987,46 @@ import {
     ctx.restore();
   }
 
+  function strokeInkSoftRect(x, y, w, h, color, width) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 2;
+    ctx.setLineDash([]);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    const r = Math.min(8, w * 0.22, h * 0.22);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function strokeInkCurve(a, b, color, width) {
     ctx.save();
     ctx.strokeStyle = color;
     ctx.lineWidth = width || 1.75;
     ctx.setLineDash([4, 5]);
+    ctx.lineCap = "round";
+    const mx = (a.x + b.x) / 2;
+    const my = (a.y + b.y) / 2 - 6;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.quadraticCurveTo(mx, my, b.x, b.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // I1: mirror landing guides as soft solid threads (not editor dashes).
+  function strokeInkSoftCurve(a, b, color, width) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 1.75;
+    ctx.setLineDash([]);
     ctx.lineCap = "round";
     const mx = (a.x + b.x) / 2;
     const my = (a.y + b.y) / 2 - 6;
@@ -4868,9 +5051,11 @@ import {
       const from = cellCenter(m.from);
       const to = cellCenter(m.to);
       const apex = cellCenter(m.apex);
-      strokeInkCurve(from, apex, ink, 1.6);
-      strokeInkCurve(apex, to, gilt, 1.8);
-      strokeInkDashRect(m.to.x * cell + 6, m.to.y * cell + 6, cell - 12, cell - 12, ink, 2);
+      strokeInkSoftCurve(from, apex, "rgba(186, 220, 232, 0.55)", 2.2);
+      strokeInkSoftCurve(from, apex, "rgba(248, 252, 255, 0.85)", 1.05);
+      strokeInkSoftCurve(apex, to, "rgba(224, 196, 120, 0.55)", 2.4);
+      strokeInkSoftCurve(apex, to, "rgba(255, 244, 214, 0.9)", 1.1);
+      strokeInkSoftRect(m.to.x * cell + 6, m.to.y * cell + 6, cell - 12, cell - 12, "rgba(212, 161, 67, 0.55)", 2);
       ctx.save();
       ctx.fillStyle = gilt;
       ctx.beginPath();
@@ -6418,6 +6603,24 @@ import {
     try { syncSwipeCoach(); } catch (_) {}
     try {
       if ($("#winOverlay") && !$("#winOverlay").hidden) paintClearInsight();
+    } catch (_) {}
+    try {
+      // F-I6-01: while hint stays open, refresh top whisper + revealed tiers in the new locale.
+      // refreshHintDrawer already uses deviceWhisper and respects hintMaxRevealed.
+      if (hintActive || ($("#hintDrawer") && !$("#hintDrawer").hidden)) {
+        const whisperEl = $("#hintLevelWhisper");
+        const copy = Narrative.levelCopy(currentId);
+        if (whisperEl) {
+          if (copy && copy.whisper) {
+            whisperEl.hidden = false;
+            whisperEl.textContent = deviceWhisper(currentId, copy.whisper);
+          } else {
+            whisperEl.hidden = true;
+            whisperEl.textContent = "";
+          }
+        }
+        refreshHintDrawer();
+      }
     } catch (_) {}
     wakeBoard("ui");
   }

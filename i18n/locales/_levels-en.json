@@ -12,12 +12,13 @@
   "north_03": {
     "title": "A Bell at Your Back",
     "speaker": "Suling",
-    "whisper": "This one won’t be pushed. Step in front of it and draw it gently after you."
+    "whisper": "It won’t be pushed. Stand in front of the crate, face away from it, then swipe one step away to pull it after you. Swipe on the board to move: up north, down south, left west, right east; a tap or very short drag does not move.",
+    "whisperDesktop": "It won’t be pushed. Stand in front of the crate, face away from it, then take one step away to pull it after you. Arrow keys or WASD do the same."
   },
   "north_04": {
     "title": "Trading Places",
     "speaker": "Ni",
-    "whisper": "Why take the long way? One swap wink and that star-crate beside you will trade places with you."
+    "whisper": "Why take the long way? Walk into the star-crate beside you, and you will trade places."
   },
   "north_05": {
     "title": "Pass the Lamp",
@@ -212,7 +213,8 @@
   "south_05": {
     "title": "One Lily Boat for Two",
     "speaker": "Cheng",
-    "whisper": "I’ll step off first. The lily boat will come round again, and then she can ride."
+    "whisper": "I’ll step off first. The lily boat will come round again, and then she can ride. Tap Pass the lamp below.",
+    "whisperDesktop": "I’ll step off first. The lily boat will come round again, and then she can ride. Press Tab to pass the lamp."
   },
   "south_06": {
     "title": "The Only Beat",
@@ -282,7 +284,7 @@
   "west_05": {
     "title": "Two Leaps by One Light",
     "speaker": "Cheng",
-    "whisper": "The next traveler needs this beam too. I’ll cross first, then step aside."
+    "whisper": "Two of us share this orange beam. Tap Pass the lamp below so the right one can cross; I’ll go first, then hand the lamp on."
   },
   "west_06": {
     "title": "A Violet Star Winks",

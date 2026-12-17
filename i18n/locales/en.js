@@ -488,8 +488,8 @@ export const catalog = Object.freeze({
     "firstHints": {
       "north_01": "Swipe on the board to take a step: up is north, down is south, left is west, right is east. A tap, or a very short drag, does not move you. Push the star-crate aside, then step onto the lamp pedestal.",
       "north_01_desktop": "Use Arrow keys / WASD (or click a tile) to move · Z to undo · Hold R to reset · H for hints. Push the star-crate aside, then step onto the lamp pedestal.",
-      "north_03": "Some star-crates won’t be pushed. Step in front and let the bell draw them after you.",
-      "north_04": "No need to go the long way. A wink will trade your place with the star-crate beside you.",
+      "north_03": "Stand in front of the crate, face away from it, then step away once to pull it after you.",
+      "north_04": "No need to go the long way. Walk into the star-crate beside you, and you will trade places.",
       "east_01": "Tap the mirror action, or press E or Space to try the mirror.",
       "south_01": "The arrows on the water show the current. Lily boats drift along with it.",
       "west_01": "Aim the prism so the beam lights the receiver",
@@ -499,6 +499,7 @@ export const catalog = Object.freeze({
       "swipe": "Swipe on the board to take a step: up is north, down is south, left is west, right is east. A tap, or a very short drag, does not move you. Push the star-crate aside, then step onto the lamp pedestal.",
       "desktop": "Use Arrow keys / WASD (or click a tile) to move, Z to undo, hold R to reset, and H for hints. Push the star-crate aside, then step onto the lamp pedestal.",
       "north03Pull": "That push does not move it. Stand in front of the crate, face away from it, and step away to pull. Arrow keys or WASD do the same.",
+      "north03PullTouch": "That push does not move it. Stand in front of the crate, face away from it, and swipe one step away to pull.",
       "dismiss": "Got it"
     },
     "save": {
@@ -897,7 +898,7 @@ export const catalog = Object.freeze({
       "push_single": "Lean against the star-crate in front of you. A gentle push will set it moving.",
       "push_multi": "A row of star-crates will move together if you push from one end.",
       "can_pull": "Some star-crates won’t be pushed. Step in front and let the bell draw them after you.",
-      "can_swap": "No need to go the long way. A wink will trade your place with the star-crate beside you.",
+      "can_swap": "No need to go the long way. Walk into the star-crate beside you, and you will trade places.",
       "swap_active_hero": "Pass the lamp. Perhaps another friend is just right for this stretch.",
       "mirror_swap_self": "Stand on one arm of the mirror and call. You’ll land in the matching square on the other side.",
       "mirror_swap_object": "Call the mirror, and the star-crate on the opposite arm will trade places with you.",
@@ -920,7 +921,7 @@ export const catalog = Object.freeze({
       "mirror_pushable": "Move the mirror first, then call. The far bank opens only when it sits in the right place.",
       "mirror_dual_clone": "Find two mirrors that face each other. Stand between them and call the silver shade.",
       "lily_pad_drift": "Step onto the lily boat, wait for the tide to drift it close, then step ashore on the right square.",
-      "can_swap": "A swap wink can hop the stuck square. Then settle the star-crate on the lamp.",
+      "can_swap": "Walk into the crate beside you to trade places and hop the stuck square. Then settle it on the lamp.",
       "can_pull": "Walk to where the bell can reach, then draw the star-crate home.",
       "push_multi": "Line the star-crates up, then push the whole row in one go.",
       "push_single": "Push the star-crate that blocks the way, and leave the lamp pedestal clear.",
@@ -1055,6 +1056,7 @@ export const catalog = Object.freeze({
       "title": "A Crate by Lamplight",
       "speaker": "Cheng",
       "whisper": "Swipe on the board to move: up north, down south, left west, right east. A short tap does not take a step. Push the star-crate aside, then step onto the lamp pedestal.",
+      "whisperDesktop": "Use Arrow keys / WASD (or click a tile) to move, Z to undo, hold R to reset, and H for hints. Push the star-crate aside, then step onto the lamp pedestal.",
       "speakerId": "cheng"
     },
     "north_02": {
@@ -1066,19 +1068,21 @@ export const catalog = Object.freeze({
     "north_03": {
       "title": "A Bell at Your Back",
       "speaker": "Suling",
-      "whisper": "This one won’t be pushed. Step in front of it and draw it gently after you.",
+      "whisper": "It won’t be pushed. Stand in front of the crate, face away from it, then swipe one step away to pull it after you. Swipe on the board to move: up north, down south, left west, right east; a tap or very short drag does not move.",
+      "whisperDesktop": "It won’t be pushed. Stand in front of the crate, face away from it, then take one step away to pull it after you. Arrow keys or WASD do the same.",
       "speakerId": "suling"
     },
     "north_04": {
       "title": "Trading Places",
       "speaker": "Ni",
-      "whisper": "Why take the long way? One swap wink and that star-crate beside you will trade places with you.",
+      "whisper": "Why take the long way? Walk into the star-crate beside you, and you will trade places.",
       "speakerId": "ni"
     },
     "north_05": {
       "title": "Pass the Lamp",
       "speaker": "Cheng",
-      "whisper": "Some paths I can clear myself. But some star-crates need Suling to give them a little pull.",
+      "whisper": "Some paths I can clear myself. But some star-crates need Suling to give them a little pull. Tap Pass the lamp below.",
+      "whisperDesktop": "Some paths I can clear myself. But some star-crates need Suling to give them a little pull. Press Tab to pass the lamp.",
       "speakerId": "cheng"
     },
     "north_06": {
@@ -1090,19 +1094,22 @@ export const catalog = Object.freeze({
     "north_07": {
       "title": "Bell and Veil",
       "speaker": "Ni",
-      "whisper": "My swap wink can get me places she can’t reach. Then I’ll hand her the bell.",
+      "whisper": "My swap wink can get me places she can’t reach. Then I’ll hand her the bell. Tap Pass the lamp below.",
+      "whisperDesktop": "My swap wink can get me places she can’t reach. Then I’ll hand her the bell. Press Tab to pass the lamp.",
       "speakerId": "ni"
     },
     "north_08": {
       "title": "Three Friends, One Row",
       "speaker": "Cheng",
-      "whisper": "This whole row of star-crates needs to move together. Ask Ni when it’s time to trade places.",
+      "whisper": "This whole row of star-crates needs to move together. Ask Ni when it’s time to trade places. Tap Pass the lamp below.",
+      "whisperDesktop": "This whole row of star-crates needs to move together. Ask Ni when it’s time to trade places. Press Tab to pass the lamp.",
       "speakerId": "cheng"
     },
     "north_09": {
       "title": "Three Lamps Come Home",
       "speaker": "Suling",
-      "whisper": "All three of us need to stand on our lamp pedestals. It wouldn’t be the same without any one of us.",
+      "whisper": "All three of us need to stand on our lamp pedestals. It wouldn’t be the same without any one of us. Tap Pass the lamp below.",
+      "whisperDesktop": "All three of us need to stand on our lamp pedestals. It wouldn’t be the same without any one of us. Press Tab to pass the lamp.",
       "speakerId": "suling"
     },
     "east_01": {
@@ -1240,7 +1247,8 @@ export const catalog = Object.freeze({
     "hxm_05": {
       "title": "Two Pages, One Home",
       "speaker": "Cheng",
-      "whisper": "It takes two of us to cross this page. Even the mirror follows the fold.",
+      "whisper": "It takes two of us to cross this page. Even the mirror follows the fold. Tap Pass the lamp below.",
+      "whisperDesktop": "It takes two of us to cross this page. Even the mirror follows the fold. Press Tab to pass the lamp.",
       "speakerId": "cheng"
     },
     "hxm_06": {
@@ -1270,7 +1278,8 @@ export const catalog = Object.freeze({
     "hxm_10": {
       "title": "A Lamp on Either Page",
       "speaker": "Cheng",
-      "whisper": "Two friends, two lamps. There’s a place to come home to on each side of the fold.",
+      "whisper": "Two friends, two lamps. There’s a place to come home to on each side of the fold. Tap Pass the lamp below.",
+      "whisperDesktop": "Two friends, two lamps. There’s a place to come home to on each side of the fold. Press Tab to pass the lamp.",
       "speakerId": "cheng"
     },
     "hxm_11": {
@@ -1306,7 +1315,8 @@ export const catalog = Object.freeze({
     "south_05": {
       "title": "One Lily Boat for Two",
       "speaker": "Cheng",
-      "whisper": "I’ll step off first. The lily boat will come round again, and then she can ride.",
+      "whisper": "I’ll step off first. The lily boat will come round again, and then she can ride. Tap Pass the lamp below.",
+      "whisperDesktop": "I’ll step off first. The lily boat will come round again, and then she can ride. Press Tab to pass the lamp.",
       "speakerId": "cheng"
     },
     "south_06": {
@@ -1342,7 +1352,8 @@ export const catalog = Object.freeze({
     "south_11": {
       "title": "A Shared Boat, a Shared Light",
       "speaker": "Cheng",
-      "whisper": "I’ll go ashore first. When the lily boat drifts back, it’s her turn aboard.",
+      "whisper": "I’ll go ashore first. When the lily boat drifts back, it’s her turn aboard. Tap Pass the lamp below.",
+      "whisperDesktop": "I’ll go ashore first. When the lily boat drifts back, it’s her turn aboard. Press Tab to pass the lamp.",
       "speakerId": "cheng"
     },
     "south_12": {
@@ -1390,7 +1401,7 @@ export const catalog = Object.freeze({
     "west_05": {
       "title": "Two Leaps by One Light",
       "speaker": "Cheng",
-      "whisper": "Two of us share this orange beam. Pass the lamp so the right one crosses first. I’ll go, then hand the lamp on.",
+      "whisper": "Two of us share this orange beam. Tap Pass the lamp below so the right one can cross; I’ll go first, then hand the lamp on.",
       "whisperDesktop": "Two of us share this orange beam. Press Tab to pass the lamp: I’ll cross first, then hand it on.",
       "speakerId": "cheng"
     },
@@ -1427,7 +1438,8 @@ export const catalog = Object.freeze({
     "west_11": {
       "title": "Room in the Ray",
       "speaker": "Cheng",
-      "whisper": "The next traveler will need this orange beam. I’ll go first and leave it free.",
+      "whisper": "The next traveler will need this orange beam. I’ll go first and leave it free. Tap Pass the lamp below.",
+      "whisperDesktop": "The next traveler will need this orange beam. I’ll go first and leave it free. Press Tab to pass the lamp.",
       "speakerId": "cheng"
     },
     "west_12": {
@@ -1439,7 +1451,8 @@ export const catalog = Object.freeze({
     "west_13": {
       "title": "One Column, Two Lamps",
       "speaker": "Cheng",
-      "whisper": "This orange column must serve us both. I cross first; then you take the lamp.",
+      "whisper": "This orange column must serve us both. I cross first; then you take the lamp. Tap Pass the lamp below.",
+      "whisperDesktop": "This orange column must serve us both. I cross first; then you take the lamp. Press Tab to pass the lamp.",
       "speakerId": "cheng"
     },
     "west_14": {

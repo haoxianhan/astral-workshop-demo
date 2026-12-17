@@ -471,7 +471,7 @@ export const catalog = Object.freeze({
       "push_blocked": "推擠受阻",
       "pull_blocked": "拉取受阻",
       "swap_blocked": "換位受阻",
-      "mirror_target_blocked": "立鏡目標受阻",
+      "mirror_target_blocked": "要去的那一格被擋住了",
       "mirror_no_target": "立鏡無目標",
       "no_active_hero": "無活動機偶",
       "invalid_input": "無效輸入",
@@ -488,8 +488,8 @@ export const catalog = Object.freeze({
     "firstHints": {
       "north_01": "在棋盤上用手指滑動來走一步：向上是北，向下是南，向左是西，向右是東。輕輕點按，或很短的拖動，不會移動。把眼前的星箱推開，自己站上燈臺。",
       "north_01_desktop": "用方向鍵 / WASD（或點擊棋盤格）移動 · Z 復原 · 長按 R 重設 · H 開啟提示。把眼前的星箱推開，自己站上燈臺。",
-      "north_03": "有些星箱不肯被推——站到它前面，用鈴輕輕牽回來。",
-      "north_04": "別繞遠路：和相鄰的星箱眨眼換個位置就好。",
+      "north_03": "站到箱前、背對箱子，再朝離開箱子的方向走一步，即可牽回來。",
+      "north_04": "別繞遠路：走向旁邊的星箱，就會和它換位。",
       "east_01": "點「激活鏡面」或按 E/空白鍵試試鏡面",
       "south_01": "水面箭標為流向，浮萍會順流漂移",
       "west_01": "調整稜鏡遮擋，引光束點亮接收器",
@@ -499,6 +499,7 @@ export const catalog = Object.freeze({
       "swipe": "在棋盤上用手指滑動來走一步：向上是北，向下是南，向左是西，向右是東。輕輕點按，或很短的拖動，不會移動。然後把眼前的星箱推開，自己站上燈臺。",
       "desktop": "用方向鍵 / WASD（或直接點擊棋盤）走一步，Z 復原，長按 R 重設，H 開啟提示。把眼前的星箱推開，自己站上燈臺。",
       "north03Pull": "先推不動。站到箱前、背對箱子，再朝離開箱子的方向走一步即可牽拉。方向鍵或 WASD 同樣生效。",
+      "north03PullTouch": "先推不動。站到箱前、背對箱子，再朝離開箱子的方向滑動一步即可牽拉。",
       "dismiss": "知道了"
     },
     "save": {
@@ -897,7 +898,7 @@ export const catalog = Object.freeze({
       "push_single": "頂住眼前的星箱，慢慢請它往前挪。",
       "push_multi": "排成一列的星箱，可以一口氣一起請走。",
       "can_pull": "有些星箱不肯被推——站到它前面，用鈴輕輕牽回來。",
-      "can_swap": "別繞遠路：和相鄰的星箱眨眼換個位置就好。",
+      "can_swap": "別繞遠路：走向旁邊的星箱，就會和它換位。",
       "swap_active_hero": "燈可以交給同伴：換一位星燈靈來走這段。",
       "mirror_swap_self": "站在鏡臂上喚鏡，人會到對岸對稱的落點。",
       "mirror_swap_object": "喚鏡時，對面臂上的星箱會與你對調。",
@@ -920,7 +921,7 @@ export const catalog = Object.freeze({
       "mirror_pushable": "這一關要先挪鏡，再喚鏡——位置對了，對岸才通。",
       "mirror_dual_clone": "先找到兩面相對的鏡子，站在它們中間，喚出銀影。",
       "lily_pad_drift": "關鍵節點：踏上荷舟、等潮漂近、再在合適的岸格上岸。",
-      "can_swap": "用眨眼換位越過卡住的格，再把星箱請上燈臺。",
+      "can_swap": "走向旁邊的星箱就會換位；用換位越過卡住的格，再把星箱請上燈臺。",
       "can_pull": "先走到牽得到的位置，再鈴牽星箱歸位。",
       "push_multi": "先把星箱排成一條直線，再一口氣頂過去。",
       "push_single": "把擋路的星箱頂開，給歸星座留出空位。",
@@ -1036,7 +1037,7 @@ export const catalog = Object.freeze({
   "insights": {
     "north_01": "推開星箱再站上燈台",
     "north_03": "站到前面，輕輕牽回",
-    "north_04": "鄰座眨眼，不必繞路",
+    "north_04": "鄰座換位，不必繞路",
     "east_01": "喚一聲，人到對岸",
     "east_03": "鏡子推到位再喚",
     "east_07": "銀影走另一邊",
@@ -1055,6 +1056,7 @@ export const catalog = Object.freeze({
       "title": "燈前一箱",
       "speaker": "阿澄",
       "whisper": "在棋盤上滑動來走：上北、下南、左西、右東。短按不會動。把眼前的星箱推開，自己站上燈臺。",
+      "whisperDesktop": "用方向鍵 / WASD（或直接點擊棋盤）走一步，Z 復原，長按 R 重設，H 開啟提示。把眼前的星箱推開，自己站上燈臺。",
       "speakerId": "cheng"
     },
     "north_02": {
@@ -1066,19 +1068,21 @@ export const catalog = Object.freeze({
     "north_03": {
       "title": "身後一鈴",
       "speaker": "素鈴",
-      "whisper": "它不肯被推。站到前面，輕輕牽回來。",
+      "whisper": "它不肯被推。站到箱前、背對箱子，再朝離開箱子的方向滑動一步，即可牽回來。在棋盤上滑動來走：向上是北，向下是南，向左是西，向右是東；輕點或很短的拖動不會移動。",
+      "whisperDesktop": "它不肯被推。站到箱前、背對箱子，再朝離開箱子的方向走一步，即可牽回來。方向鍵或 WASD 同樣生效。",
       "speakerId": "suling"
     },
     "north_04": {
       "title": "鄰座對調",
       "speaker": "霓兒",
-      "whisper": "別繞遠路。和旁邊的星箱換個位置就好。",
+      "whisper": "別繞遠路。走向旁邊的星箱，就會和它換位。",
       "speakerId": "ni"
     },
     "north_05": {
       "title": "交燈牽箱",
       "speaker": "阿澄",
-      "whisper": "有些路我走得動。有些箱子，得請素鈴牽。",
+      "whisper": "有些路我走得動。有些箱子，得請素鈴牽。點下方「交燈」。",
+      "whisperDesktop": "有些路我走得動。有些箱子，得請素鈴牽。按 Tab 交燈。",
       "speakerId": "cheng"
     },
     "north_06": {
@@ -1090,19 +1094,22 @@ export const catalog = Object.freeze({
     "north_07": {
       "title": "鈴紗交替",
       "speaker": "霓兒",
-      "whisper": "我能換到她到不了的地方。然後，把鈴交給她。",
+      "whisper": "我能換到她到不了的地方。然後，把鈴交給她。點下方「交燈」。",
+      "whisperDesktop": "我能換到她到不了的地方。然後，把鈴交給她。按 Tab 交燈。",
       "speakerId": "ni"
     },
     "north_08": {
       "title": "三人一列",
       "speaker": "阿澄",
-      "whisper": "這排星箱要一起動。換位置的事，問霓兒。",
+      "whisper": "這排星箱要一起動。換位置的事，問霓兒。點下方「交燈」。",
+      "whisperDesktop": "這排星箱要一起動。換位置的事，問霓兒。按 Tab 交燈。",
       "speakerId": "cheng"
     },
     "north_09": {
       "title": "三燈同歸",
       "speaker": "素鈴",
-      "whisper": "三個人都要站上燈臺。誰也少不了。",
+      "whisper": "三個人都要站上燈臺。誰也少不了。點下方「交燈」。",
+      "whisperDesktop": "三個人都要站上燈臺。誰也少不了。按 Tab 交燈。",
       "speakerId": "suling"
     },
     "east_01": {
@@ -1240,7 +1247,8 @@ export const catalog = Object.freeze({
     "hxm_05": {
       "title": "兩頁同歸",
       "speaker": "阿澄",
-      "whisper": "這一頁要兩個人一起走。鏡子也聽摺痕的。",
+      "whisper": "這一頁要兩個人一起走。鏡子也聽摺痕的。點下方「交燈」。",
+      "whisperDesktop": "這一頁要兩個人一起走。鏡子也聽摺痕的。按 Tab 交燈。",
       "speakerId": "cheng"
     },
     "hxm_06": {
@@ -1270,7 +1278,8 @@ export const catalog = Object.freeze({
     "hxm_10": {
       "title": "雙燈摺頁",
       "speaker": "阿澄",
-      "whisper": "兩個人、兩盞燈。摺痕這邊和那邊，都要歸位。",
+      "whisper": "兩個人、兩盞燈。摺痕這邊和那邊，都要歸位。點下方「交燈」。",
+      "whisperDesktop": "兩個人、兩盞燈。摺痕這邊和那邊，都要歸位。按 Tab 交燈。",
       "speakerId": "cheng"
     },
     "hxm_11": {
@@ -1306,7 +1315,8 @@ export const catalog = Object.freeze({
     "south_05": {
       "title": "一舟兩人",
       "speaker": "阿澄",
-      "whisper": "我先下船。荷舟還會再來，請她接著坐。",
+      "whisper": "我先下船。荷舟還會再來，請她接著坐。點下方「交燈」。",
+      "whisperDesktop": "我先下船。荷舟還會再來，請她接著坐。按 Tab 交燈。",
       "speakerId": "cheng"
     },
     "south_06": {
@@ -1342,7 +1352,8 @@ export const catalog = Object.freeze({
     "south_11": {
       "title": "同舟交燈",
       "speaker": "阿澄",
-      "whisper": "我先下船。荷舟還會漂來，請她接著坐。",
+      "whisper": "我先下船。荷舟還會漂來，請她接著坐。點下方「交燈」。",
+      "whisperDesktop": "我先下船。荷舟還會漂來，請她接著坐。按 Tab 交燈。",
       "speakerId": "cheng"
     },
     "south_12": {
@@ -1390,7 +1401,7 @@ export const catalog = Object.freeze({
     "west_05": {
       "title": "同光兩躍",
       "speaker": "阿澄",
-      "whisper": "兩人共用這一根橙光。先交燈，讓該過的人走；我先過，再把燈交給後來的人。",
+      "whisper": "兩人共用這一根橙光。點下方「交燈」，讓該過的人走；我先過，再把燈交給後來的人。",
       "whisperDesktop": "兩人共用這一根橙光。按 Tab 交燈：我先過，再把燈交給後來的人。",
       "speakerId": "cheng"
     },
@@ -1427,7 +1438,8 @@ export const catalog = Object.freeze({
     "west_11": {
       "title": "同柱讓路",
       "speaker": "阿澄",
-      "whisper": "這根橙光要讓給後來的人。我先過。",
+      "whisper": "這根橙光要讓給後來的人。我先過。點下方「交燈」。",
+      "whisperDesktop": "這根橙光要讓給後來的人。我先過。按 Tab 交燈。",
       "speakerId": "cheng"
     },
     "west_12": {
@@ -1439,7 +1451,8 @@ export const catalog = Object.freeze({
     "west_13": {
       "title": "同柱雙燈",
       "speaker": "阿澄",
-      "whisper": "這根橙光要分給兩個人。我先過，再換你上燈臺。",
+      "whisper": "這根橙光要分給兩個人。我先過，再換你上燈臺。點下方「交燈」。",
+      "whisperDesktop": "這根橙光要分給兩個人。我先過，再換你上燈臺。按 Tab 交燈。",
       "speakerId": "cheng"
     },
     "west_14": {

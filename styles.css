@@ -494,12 +494,11 @@ html[lang^="ja"] #btnHint .wood-seal-glyph {
   .wood-plaque { min-width: 160px; }
 }
 
-/* When star chart / hint drawer is open, hide play HUD so dock never peeks under the modal. */
+/* Star chart still covers play HUD. Hint sheet is non-modal: dock stays usable. */
 body.chart-open .hud-top,
 body.chart-open .hud-bottom,
 body.chart-open #microHint,
 body.chart-open #narrativeBubble,
-body.hint-open .hud-bottom,
 body.hint-open #microHint,
 body.hint-open #narrativeBubble,
 body.shell-covered .hud-bottom {
@@ -741,6 +740,17 @@ body.shell-covered .hud-bottom {
 }
 .banner.motion-instant,
 .banner.motion-instant.show { transition: none; }
+/* Short-press reset hint: lift above the bottom action dock (hud-bottom overlays board-wrap). */
+.banner.above-dock,
+.banner.above-dock.show {
+  bottom: calc(max(0.55rem, var(--sab)) + 6.4rem);
+}
+#btnAboutCodex {
+  white-space: nowrap;
+  flex: 1.6 1 auto;
+  padding-left: 0.7rem;
+  padding-right: 0.7rem;
+}
 .banner.ok { border-color: rgba(61, 154, 106, 0.7); color: #2a6b48; }
 .banner.deadlock { border-color: rgba(196, 90, 60, 0.7); color: #8a3a28; }
 /* When star chart is open, park the toast above the modal so it is never half-clipped. */
@@ -801,9 +811,21 @@ body.chart-open .banner.show,
   text-shadow: none;
 }
 .win-star-meta {
-  margin: 0.15rem 0 0.35rem !important;
-  font-size: 0.85rem;
+  margin: 0.45rem 0 0 !important;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
   color: var(--ink-soft) !important;
+  opacity: 0.78;
+}
+.win-card h2#winOverlayTitle,
+.win-card h2 {
+  margin: 0.45rem 0 0.25rem;
+  font-size: 1.28rem;
+  line-height: 1.35;
+}
+.win-card #winClearMode {
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
 }
 .hud-stars {
   color: var(--gilt-brass);
@@ -1622,7 +1644,46 @@ body.replay-active #hintDrawer { display: none !important; }
   margin: 0.25rem 0.25rem 0.15rem auto;
   display: block;
 }
+.hint-next-step[hidden] {
+  display: none !important;
+}
 body.chart-open #hintDrawer { display: none !important; }
+/* Hint open: keep top HUD + bottom dock above the sheet and usable. */
+body.hint-open .hud-bottom,
+body.hint-open .hud-top {
+  visibility: visible !important;
+  z-index: 46;
+}
+
+/* Narrow / short viewports only (inverse of wide sidebar breakpoint). */
+@media (max-width: 1099.98px), (max-height: 639.98px) {
+  body.hint-open #hintDrawer.hint-drawer {
+    inset: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    width: 100%;
+    max-height: min(44dvh, 360px);
+    align-items: flex-end;
+    justify-content: center;
+    padding:
+      0.45rem
+      max(0.55rem, var(--sar))
+      calc(4.85rem + var(--sab))
+      max(0.55rem, var(--sal));
+    background: transparent;
+    pointer-events: none;
+    z-index: 45;
+  }
+  body.hint-open #hintDrawer .hint-drawer-panel {
+    width: min(420px, 96%);
+    max-height: min(38dvh, 300px);
+    pointer-events: auto;
+    box-shadow: 0 10px 28px rgba(90, 55, 20, 0.28);
+  }
+}
+
 @media (min-width: 1100px) and (min-height: 640px) {
   body.hint-open .board-wrap {
     padding-right: calc(min(400px, 36vw) + 0.75rem);
@@ -1674,6 +1735,61 @@ body.chart-open #hintDrawer { display: none !important; }
     transform: translateX(18px);
   }
 }
+/* I12: phone landscape hint — side rail instead of bottom sheet.
+   Keeps I11 open-hint board height; fitCamera right-avoids the rail.
+   Short landscape only (max-height 639.98) so portrait I11 and tablet
+   landscape / desktop sidebar paths stay unchanged. */
+@media (orientation: landscape) and (max-height: 639.98px) {
+  body.hint-open .board-wrap {
+    padding-right: calc(min(200px, 30vw) + 0.5rem);
+  }
+  body.hint-open .hud-top {
+    right: calc(min(200px, 30vw) + 0.35rem);
+  }
+  body.hint-open .hud-bottom {
+    right: min(200px, 30vw);
+    visibility: visible !important;
+  }
+  body.shell-covered .hud-bottom,
+  body.shell-covered.hint-open .hud-bottom {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  body.hint-open #hintDrawer.hint-drawer {
+    inset: auto;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: min(200px, 30vw);
+    max-height: none;
+    align-items: stretch;
+    justify-content: stretch;
+    padding: max(0.45rem, var(--sat)) max(0.4rem, var(--sar)) max(0.5rem, var(--sab)) 0.3rem;
+    background: transparent;
+    pointer-events: none;
+    z-index: 45;
+  }
+  body.hint-open #hintDrawer .hint-drawer-panel {
+    width: 100%;
+    max-height: 100%;
+    height: 100%;
+    pointer-events: auto;
+    border-radius: 12px 0 0 12px;
+    box-shadow: 0 10px 28px rgba(90, 55, 20, 0.28);
+  }
+  body.hint-open #hintDrawer.overlay-motion .hint-drawer-panel {
+    transform: translateX(18px);
+    transform-origin: center right;
+  }
+  body.hint-open #hintDrawer.overlay-motion.overlay-shown .hint-drawer-panel {
+    transform: translateX(0);
+  }
+  body.hint-open #hintDrawer.overlay-motion.overlay-exit .hint-drawer-panel {
+    transform: translateX(18px);
+  }
+}
+
 @media (max-height: 520px) {
   .hint-drawer {
     align-items: center;
@@ -3094,8 +3210,16 @@ summary:focus-visible {
   .starchart-head {
     flex-direction: column;
     align-items: stretch;
+    justify-content: flex-start;
+    row-gap: 0.35rem;
+  }
+  /* I3: 12rem flex-basis was sized for row layout; in a column it left ~112px
+     empty space between the legend and the preview/daily/editor row. */
+  .starchart-title-block {
+    flex: 0 1 auto;
   }
   .starchart-head-actions {
+    flex: 0 1 auto;
     justify-content: flex-start;
   }
   .starchart-head h2 {
@@ -3406,4 +3530,21 @@ body.reduced-motion .locale-btn:active {
 }
 body.portal-mode #btnAgeBadge {
   display: none !important;
+}
+
+/* I15: win card — keep the steps line clear of the button row (incl. the focus ring
+   that the dialog puts on the first button), and make 下一关 read as the primary action. */
+.win-card .win-star-meta {
+  margin: 0.45rem 0 1rem !important;
+}
+.win-actions #btnNextLevel.wood-plaque.primary {
+  border: 2px solid var(--copper-deep);
+  background-color: #e2b45c;
+  background-blend-mode: multiply;
+  color: #3a2410;
+  font-size: 1rem;
+  box-shadow:
+    0 3px 0 #6e4a22,
+    0 8px 18px rgba(90, 55, 20, 0.32),
+    inset 0 0 0 1px rgba(255, 246, 220, 0.55);
 }

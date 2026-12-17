@@ -77,26 +77,48 @@ export function drawControlRing(ctx, cx, cy, cell, time) {
 export function drawMirrorLink(ctx, from, to, cell, time) {
   const ax = (from.x + .5) * cell, ay = (from.y + .55) * cell;
   const dx = (to.x - from.x) * cell, dy = (to.y - from.y) * cell;
+  const bx = ax + dx, by = ay + dy;
   ctx.save();
-  ctx.setLineDash([cell * .085, cell * .072]);
-  ctx.lineDashOffset = -time * .006;
+  ctx.lineCap = "round";
+  ctx.setLineDash([]);
+  // Soft storybook light-thread (no editor-style dashes).
   ctx.beginPath();
   ctx.moveTo(ax, ay);
-  ctx.lineTo(ax + dx, ay + dy);
-  ctx.lineWidth = cell * .049;
-  ctx.strokeStyle = "rgba(66,94,115,.40)";
+  ctx.lineTo(bx, by);
+  ctx.lineWidth = cell * .078;
+  ctx.strokeStyle = "rgba(120, 168, 196, 0.18)";
   ctx.stroke();
-  ctx.lineWidth = cell * .022;
-  ctx.strokeStyle = "rgba(224,239,245,.82)";
+  ctx.beginPath();
+  ctx.moveTo(ax, ay);
+  ctx.lineTo(bx, by);
+  ctx.lineWidth = cell * .038;
+  ctx.strokeStyle = "rgba(186, 220, 232, 0.55)";
   ctx.stroke();
-  ctx.fillStyle = "rgba(236,248,252,.85)";
-  for (const offset of [.27, .77]) {
-    const progress = (time * .00029 + offset) % 1;
+  ctx.beginPath();
+  ctx.moveTo(ax, ay);
+  ctx.lineTo(bx, by);
+  ctx.lineWidth = cell * .016;
+  ctx.strokeStyle = "rgba(248, 252, 255, 0.92)";
+  ctx.stroke();
+  // Quiet traveling gleam along the thread.
+  const pulse = stillish(time);
+  for (const offset of [.22, .58, .88]) {
+    const progress = (pulse + offset) % 1;
+    const gx = ax + dx * progress, gy = ay + dy * progress;
+    const rad = cell * (0.022 + 0.01 * Math.sin(pulse * Math.PI * 2 + offset * 6));
+    const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, rad * 2.4);
+    glow.addColorStop(0, "rgba(255, 252, 245, 0.95)");
+    glow.addColorStop(0.45, "rgba(210, 236, 245, 0.45)");
+    glow.addColorStop(1, "rgba(210, 236, 245, 0)");
+    ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(ax + dx * progress, ay + dy * progress, .029 * cell, 0, TAU);
+    ctx.arc(gx, gy, rad * 2.4, 0, TAU);
     ctx.fill();
   }
   ctx.restore();
+}
+function stillish(time) {
+  return time ? (time * .00022) % 1 : 0.18;
 }
 
 export function computeDeadWallMask(width, height, tiles) {
@@ -612,12 +634,37 @@ export function drawCanal(ctx, geo, time) {
   const { cell, width, height } = geo;
   ctx.save();
   ctx.clip(geo.water);
-  const deep = ctx.createLinearGradient(0, 0, width * 0.28, height);
-  deep.addColorStop(0, "#609CAC");
-  deep.addColorStop(0.52, "#69ACBD");
-  deep.addColorStop(1, "#447F9A");
-  ctx.fillStyle = deep;
-  ctx.fillRect(0, 0, width, height);
+  const waterTile = geo.waterTile;
+  if (waterTile && waterTile.width) {
+    // I3: keep water_deep.png. Sample the mid band (skip darker frame)
+    // and stretch one strip per canal row — no horizontal tile joins.
+    const tw = Math.max(1, waterTile.width);
+    const th = Math.max(1, waterTile.height);
+    const insetX = Math.max(18, Math.round(tw * 0.12));
+    const srcX = insetX;
+    const srcW = Math.max(1, tw - insetX * 2);
+    const srcY = Math.floor(th * 0.26);
+    const srcH = Math.max(1, Math.floor(th * 0.48));
+    // One continuous strip per canal row — no horizontal tile joins.
+    for (const row of geo.rows) {
+      const y = row * cell;
+      ctx.drawImage(waterTile, srcX, srcY, srcW, srcH, -2, y, width + 4, cell + 1);
+    }
+    // Light cool wash — depth without hardening joins into blocks.
+    const wash = ctx.createLinearGradient(0, 0, width * 0.28, height);
+    wash.addColorStop(0, "rgba(68, 110, 130, 0.16)");
+    wash.addColorStop(0.55, "rgba(80, 140, 155, 0.09)");
+    wash.addColorStop(1, "rgba(40, 78, 98, 0.2)");
+    ctx.fillStyle = wash;
+    ctx.fillRect(0, 0, width, height);
+  } else {
+    const deep = ctx.createLinearGradient(0, 0, width * 0.28, height);
+    deep.addColorStop(0, "#609CAC");
+    deep.addColorStop(0.52, "#69ACBD");
+    deep.addColorStop(1, "#447F9A");
+    ctx.fillStyle = deep;
+    ctx.fillRect(0, 0, width, height);
+  }
   ctx.save();
   ctx.globalCompositeOperation = "screen";
   for (const row of geo.rows)
@@ -633,25 +680,44 @@ export function drawCanal(ctx, geo, time) {
         else ctx.lineTo(x, yy);
       }
       ctx.strokeStyle = j % 2 ? "#F5DE9E" : "#FFF9EC";
-      ctx.globalAlpha = 0.18 + 0.035 * Math.sin(phase);
-      ctx.lineWidth = j % 2 ? 1.7 : 0.9;
+      ctx.globalAlpha = 0.14 + 0.03 * Math.sin(phase);
+      ctx.lineWidth = j % 2 ? 1.5 : 0.85;
       ctx.setLineDash([cell * 0.4, cell * 0.21, cell * 0.08, cell * 0.23]);
       ctx.lineDashOffset = -time * 0.008 - j * 9;
       ctx.stroke();
     }
   ctx.restore();
+  // Bank darkening / stone lip — stronger shade on the canal wall face.
   for (const { x, y, bits } of geo.banks) {
     const sides = [
-      [1, x, y + 1, x + cell, y + 1],
-      [2, x + cell - 1, y, x + cell - 1, y + cell],
-      [4, x, y + cell - 1, x + cell, y + cell - 1],
-      [8, x + 1, y, x + 1, y + cell],
+      [1, x, y, x + cell, y + cell * 0.22, x, y + 1, x + cell, y + 1],
+      [2, x + cell - cell * 0.22, y, x + cell, y + cell, x + cell - 1, y, x + cell - 1, y + cell],
+      [4, x, y + cell - cell * 0.22, x + cell, y + cell, x, y + cell - 1, x + cell, y + cell - 1],
+      [8, x, y, x + cell * 0.22, y + cell, x + 1, y, x + 1, y + cell],
     ];
-    for (const [bit, x1, y1, x2, y2] of sides)
+    for (const [bit, sx, sy, ex, ey, x1, y1, x2, y2] of sides)
       if (bits & bit) {
-        stroke(ctx, "rgba(74,56,40,.40)", bit === 1 ? 10 : 5, x1, y1, x2, y2);
-        stroke(ctx, "#92B5A7", bit === 1 ? 5 : 3, x1, y1, x2, y2);
-        stroke(ctx, "#CFBE98", 1.4, x1, y1, x2, y2);
+        // I3: bank shade fades away from the bank, perpendicular to it, so a
+        // run of cells along one bank keeps the same brightness along the canal.
+        // (The old endpoints ran left-to-right / top-to-bottom inside each cell.)
+        let gx0 = sx, gy0 = sy, gx1 = ex, gy1 = ey;
+        if (bit === 1) { gx0 = x; gy0 = y; gx1 = x; gy1 = y + cell * 0.28; }
+        else if (bit === 4) { gx0 = x; gy0 = y + cell; gx1 = x; gy1 = y + cell * 0.72; }
+        else if (bit === 2) { gx0 = x + cell; gy0 = y; gx1 = x + cell * 0.72; gy1 = y; }
+        else if (bit === 8) { gx0 = x; gy0 = y; gx1 = x + cell * 0.28; gy1 = y; }
+        const shade = ctx.createLinearGradient(gx0, gy0, gx1, gy1);
+        shade.addColorStop(0, "rgba(42, 34, 28, 0.55)");
+        shade.addColorStop(0.55, "rgba(42, 34, 28, 0.22)");
+        shade.addColorStop(1, "rgba(42, 34, 28, 0)");
+        ctx.fillStyle = shade;
+        if (bit === 1) ctx.fillRect(x, y, cell, cell * 0.28);
+        else if (bit === 4) ctx.fillRect(x, y + cell * 0.72, cell, cell * 0.28);
+        else if (bit === 2) ctx.fillRect(x + cell * 0.72, y, cell * 0.28, cell);
+        else ctx.fillRect(x, y, cell * 0.28, cell);
+        stroke(ctx, "rgba(40, 30, 22, 0.62)", bit === 1 || bit === 4 ? 7 : 5, x1, y1, x2, y2);
+        stroke(ctx, "rgba(74,56,40,.50)", bit === 1 ? 10 : 5, x1, y1, x2, y2);
+        stroke(ctx, "#6E8F82", bit === 1 ? 4 : 2.5, x1, y1, x2, y2);
+        stroke(ctx, "#CFBE98", 1.2, x1, y1, x2, y2);
         stroke(
           ctx,
           "rgba(74,56,40,.55)",
